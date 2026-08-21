@@ -430,22 +430,21 @@ function labelText(opt){
   return t(opt.labelKey);
 }
 
-function renderField(field, answers, onChange){
+function renderField(field, answers, updateState, requestRerender){
   var wrap = el('div', {class:'field', id:'field-'+field.id});
   var lbl = el('label', {class:'field-label'});
   lbl.appendChild(document.createTextNode(t(field.labelKey)));
-  if(field.required){ lbl.appendChild(el('span',{class:'req-mark', text:'*'})); }
   wrap.appendChild(lbl);
 
   if(field.type === 'text' || field.type === 'date' || field.type === 'email' || field.type === 'tel' || field.type === 'number'){
     var input = el('input', {type: field.type, value: answers[field.id]||''});
-    input.addEventListener('input', function(){ onChange(field.id, input.value); });
+    input.addEventListener('input', function(){ updateState(field.id, input.value); });
     wrap.appendChild(input);
   }
   else if(field.type === 'textarea'){
     var ta = el('textarea', {});
     ta.value = answers[field.id]||'';
-    ta.addEventListener('input', function(){ onChange(field.id, ta.value); });
+    ta.addEventListener('input', function(){ updateState(field.id, ta.value); });
     wrap.appendChild(ta);
   }
   else if(field.type === 'radio'){
@@ -456,7 +455,10 @@ function renderField(field, answers, onChange){
       var checked = answers[field.id] === opt.value;
       var input = el('input', {type:'radio', name:name, id:id});
       input.checked = checked;
-      input.addEventListener('change', function(){ onChange(field.id, opt.value); });
+      input.addEventListener('change', function(){
+        updateState(field.id, opt.value);
+        requestRerender();
+      });
       var l = el('label', {for:id, text: labelText(opt)});
       var choice = el('div', {class:'choice'}, [input, l]);
       grid.appendChild(choice);
@@ -468,12 +470,13 @@ function renderField(field, answers, onChange){
         var otherInput = el('input', {type:'text', placeholder: labelText(activeOpt)});
         otherInput.value = answers[activeOpt.otherText] || '';
         otherInput.style.marginTop = '10px';
-        otherInput.addEventListener('input', function(){ onChange(activeOpt.otherText, otherInput.value); });
+        otherInput.addEventListener('input', function(){ updateState(activeOpt.otherText, otherInput.value); });
         wrap.appendChild(otherInput);
       }
     }
   }
   else if(field.type === 'checkboxGroup'){
+    var hasOtherOpt = field.options.some(function(o){ return o.otherText; });
     var grid2 = el('div', {class:'choice-grid'});
     var current = answers[field.id] || [];
     field.options.forEach(function(opt){
@@ -485,7 +488,11 @@ function renderField(field, answers, onChange){
         var arr = (answers[field.id]||[]).slice();
         if(input.checked){ if(arr.indexOf(opt.value)===-1) arr.push(opt.value); }
         else { arr = arr.filter(function(v){ return v!==opt.value; }); }
-        onChange(field.id, arr);
+        updateState(field.id, arr);
+        // Only a group with a "sonstiges" free-text option needs to redraw
+        // itself (to reveal/hide that text box) — plain multi-select
+        // checkboxes don't gate any other field, so skip the rerender.
+        if(hasOtherOpt){ requestRerender(); }
       });
       var l = el('label', {for:name, text: labelText(opt)});
       grid2.appendChild(el('div', {class:'choice'}, [input, l]));
@@ -496,21 +503,19 @@ function renderField(field, answers, onChange){
       var oi = el('input', {type:'text', placeholder: labelText(otherOpt)});
       oi.value = answers[otherOpt.otherText] || '';
       oi.style.marginTop = '10px';
-      oi.addEventListener('input', function(){ onChange(otherOpt.otherText, oi.value); });
+      oi.addEventListener('input', function(){ updateState(otherOpt.otherText, oi.value); });
       wrap.appendChild(oi);
     }
   }
   else if(field.type === 'langList'){
-    wrap.appendChild(renderLangList(field, answers, onChange));
+    wrap.appendChild(renderLangList(field, answers, updateState, requestRerender));
   }
 
-  if(field.required){
-    wrap.appendChild(el('div', {class:'error-text', text: t('required_hint')}));
-  }
+  wrap.appendChild(el('div', {class:'error-text', text: t('required_hint')}));
   return wrap;
 }
 
-function renderLangList(field, answers, onChange){
+function renderLangList(field, answers, updateState, requestRerender){
   var box = el('div', {});
   box.appendChild(el('p', {class:'field-hint', text: t('q24_note')}));
 
@@ -528,7 +533,7 @@ function renderLangList(field, answers, onChange){
         var c2 = JSON.parse(JSON.stringify(answers.commonLangs||{}));
         c2[code] = c2[code] || {};
         c2[code][kind] = cb.checked;
-        onChange('commonLangs', c2);
+        updateState('commonLangs', c2);
       });
       var lb = el('label', {for:cid, style:'display:flex;align-items:center;gap:5px;font-size:13.5px;cursor:pointer;'});
       lb.appendChild(cb); lb.appendChild(document.createTextNode(' ' + t(kind==='speak' ? 'q24_speak' : 'q24_readwrite')));
@@ -546,7 +551,7 @@ function renderLangList(field, answers, onChange){
     nameInput.value = entry.name || '';
     nameInput.addEventListener('input', function(){
       var arr = answers.customLangs.slice(); arr[idx] = Object.assign({}, arr[idx], {name: nameInput.value});
-      onChange('customLangs', arr);
+      updateState('customLangs', arr);
     });
     row.appendChild(nameInput);
     ['speak','read'].forEach(function(kind){
@@ -554,7 +559,7 @@ function renderLangList(field, answers, onChange){
       cb.checked = !!entry[kind];
       cb.addEventListener('change', function(){
         var arr = answers.customLangs.slice(); var o = Object.assign({}, arr[idx]); o[kind] = cb.checked; arr[idx] = o;
-        onChange('customLangs', arr);
+        updateState('customLangs', arr);
       });
       var lb = el('label', {style:'display:flex;align-items:center;gap:5px;font-size:13.5px;cursor:pointer;'});
       lb.appendChild(cb); lb.appendChild(document.createTextNode(' ' + t(kind==='speak' ? 'q24_speak' : 'q24_readwrite')));
@@ -562,7 +567,9 @@ function renderLangList(field, answers, onChange){
     });
     var rm = el('button', {type:'button', class:'btn btn-ghost', style:'padding:6px 12px;font-size:12.5px;', text: t('remove_button')});
     rm.addEventListener('click', function(){
-      var arr = answers.customLangs.slice(); arr.splice(idx,1); onChange('customLangs', arr);
+      var arr = answers.customLangs.slice(); arr.splice(idx,1);
+      updateState('customLangs', arr);
+      requestRerender();
     });
     row.appendChild(rm);
     customWrap.appendChild(row);
@@ -573,7 +580,8 @@ function renderLangList(field, answers, onChange){
   addBtn.addEventListener('click', function(){
     var arr = (answers.customLangs||[]).slice();
     arr.push({name:'', speak:false, read:false});
-    onChange('customLangs', arr);
+    updateState('customLangs', arr);
+    requestRerender();
   });
   box.appendChild(addBtn);
 
@@ -658,19 +666,53 @@ function renderProgress(container){
   container.appendChild(wrap);
 }
 
+function isFieldEmpty(field, answers){
+  var val = answers[field.id];
+  if(field.type === 'radio'){
+    if(!val) return true;
+    var opt = null;
+    for(var i=0;i<field.options.length;i++){ if(field.options[i].value===val){ opt=field.options[i]; break; } }
+    if(opt && opt.otherText && !(answers[opt.otherText] && answers[opt.otherText].trim())) return true;
+    return false;
+  }
+  if(field.type === 'checkboxGroup'){
+    var arr = val || [];
+    if(arr.length === 0) return true;
+    var otherOpt = null;
+    for(var j=0;j<field.options.length;j++){ if(field.options[j].otherText){ otherOpt=field.options[j]; break; } }
+    if(otherOpt && arr.indexOf(otherOpt.value)!==-1 && !(answers[otherOpt.otherText] && answers[otherOpt.otherText].trim())) return true;
+    return false;
+  }
+  if(field.type === 'langList'){
+    var common = answers.commonLangs || {};
+    var anyCommon = Object.keys(common).some(function(k){ return common[k] && (common[k].speak || common[k].read); });
+    var anyCustom = (answers.customLangs || []).some(function(e){ return e.name && (e.speak || e.read); });
+    return !(anyCommon || anyCustom);
+  }
+  // text, date, email, tel, number, textarea
+  return !val || (typeof val === 'string' && val.trim() === '');
+}
+
 function validateStep(stepIdx){
   var step = STEPS[stepIdx];
+  // The BAMF "Prognosebogen" (Part 2) explicitly allows leaving any answer
+  // blank — only the BSK registration form (Part 1) fields are mandatory.
+  if(step.part === 'form_part_prognosebogen'){
+    step.fields.forEach(function(f){
+      var fieldEl = document.getElementById('field-'+f.id);
+      if(fieldEl){ fieldEl.classList.remove('invalid'); }
+    });
+    return true;
+  }
   var ok = true;
   step.fields.forEach(function(f){
     var fieldEl = document.getElementById('field-'+f.id);
     if(!fieldEl) return;
     fieldEl.classList.remove('invalid');
-    if(f.required && fieldVisible(f, state.answers)){
-      var val = state.answers[f.id];
-      if(!val || (typeof val === 'string' && val.trim()==='')){
-        fieldEl.classList.add('invalid');
-        ok = false;
-      }
+    if(!fieldVisible(f, state.answers)) return;
+    if(isFieldEmpty(f, state.answers)){
+      fieldEl.classList.add('invalid');
+      ok = false;
     }
   });
   return ok;
@@ -691,17 +733,17 @@ function renderFormScreen(){
   if(step.key === 'summary'){
     buildSummaryStep(card);
   } else {
-    step.fields.forEach(function(f){
-      if(!fieldVisible(f, state.answers)) return;
-      card.appendChild(renderField(f, state.answers, function(id, val){
-        state.answers[id] = val;
-        // re-render if this field controls visibility of others
-        renderFormScreen();
-      }));
-    });
-    if(step.fields.every(function(f){ return !fieldVisible(f, state.answers); })){
+    if(step.part === 'form_part_prognosebogen'){
       card.appendChild(el('p', {class:'field-hint', text: t('skip_hint')}));
     }
+    step.fields.forEach(function(f){
+      if(!fieldVisible(f, state.answers)) return;
+      card.appendChild(renderField(
+        f, state.answers,
+        function(id, val){ state.answers[id] = val; },
+        function(){ renderFormScreen(); }
+      ));
+    });
   }
 
   screenForm.appendChild(card);
@@ -718,7 +760,11 @@ function renderFormScreen(){
   if(step.key !== 'summary'){
     var next = el('button', {type:'button', class:'btn btn-primary', text: t('btn_next') + ' →'});
     next.addEventListener('click', function(){
-      if(!validateStep(state.step)){ renderFormScreen(); return; }
+      if(!validateStep(state.step)){
+        var firstInvalid = document.querySelector('#screen-form .field.invalid');
+        if(firstInvalid){ firstInvalid.scrollIntoView({behavior:'smooth', block:'center'}); }
+        return;
+      }
       state.step++;
       renderFormScreen();
       window.scrollTo(0,0);
@@ -810,7 +856,7 @@ function buildSummaryStep(card){
 
   // Bemerkungen (editable here)
   var bem = STEPS[STEPS.length-1].fields[0];
-  card.appendChild(renderField(bem, state.answers, function(id, val){ state.answers[id] = val; }));
+  card.appendChild(renderField(bem, state.answers, function(id, val){ state.answers[id] = val; }, function(){}));
 
   // Consent
   var consentWrap = el('div', {class:'consent-box'});
@@ -825,6 +871,11 @@ function buildSummaryStep(card){
 
   var submitBtn = el('button', {type:'button', class:'btn btn-primary btn-full', style:'margin-top:18px;', text: '✉ ' + t('btn_submit')});
   submitBtn.addEventListener('click', function(){
+    if(!validateStep(STEPS.length-1)){
+      var firstInvalid = document.querySelector('#screen-form .field.invalid');
+      if(firstInvalid){ firstInvalid.scrollIntoView({behavior:'smooth', block:'center'}); }
+      return;
+    }
     if(!state.answers.consent){
       alert(t('consent_label'));
       return;
