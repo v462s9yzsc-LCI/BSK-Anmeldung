@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Anmeldung & Sprachlernprofil · language coach institute</title>
+<style>
+  :root{
+    --lci-blue: #2a58a3;
+    --lci-blue-dark: #1C2B4A;
+    --lci-navy: #122C52;
+    --lci-gold: #D4A520;
+    --lci-red: #D2232A;
+    --ink: #1C2B4A;
+    --ink-soft: #4b5a72;
+    --paper: #ffffff;
+    --paper-soft: #f4f6fa;
+    --line: #d8dee8;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 2px 10px rgba(18,44,82,0.08), 0 1px 2px rgba(18,44,82,0.06);
+    --focus: 0 0 0 3px rgba(42,88,163,0.35);
+    --serif: 'Liberation Serif', Georgia, 'Times New Roman', serif;
+    --sans: 'Carlito', Calibri, Arial, sans-serif;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family: var(--sans);
+    color: var(--ink);
+    background: linear-gradient(180deg, #eef2f8 0%, #f7f9fc 320px, #f7f9fc 100%);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  [dir="rtl"] body{ text-align: right; }
+  h1,h2,h3{ font-family: var(--serif); font-style: italic; font-weight: 700; color: var(--lci-blue-dark); margin: 0 0 6px; }
+  a{ color: var(--lci-blue); }
+  button{ font-family: inherit; }
+
+  .skiplink{ position:absolute; left:-999px; top:0; background:var(--lci-blue-dark); color:#fff; padding:10px 16px; z-index:100; }
+  .skiplink:focus{ left: 8px; top: 8px; }
+
+  header.top{
+    background: var(--lci-blue-dark);
+    color: #fff;
+    padding: 14px 20px;
+    display:flex; align-items:center; justify-content: space-between; gap:12px;
+    position: sticky; top:0; z-index:20;
+    box-shadow: var(--shadow);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:36px; height:36px; border-radius:9px;
+    background: linear-gradient(135deg, var(--lci-blue) 0%, var(--lci-gold) 130%);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--serif); font-style: italic; font-weight:700; color:#fff; font-size: 15px;
+    flex: none;
+  }
+  .brand-text{ line-height:1.15; }
+  .brand-text .name{ font-family: var(--serif); font-style: italic; font-weight:700; font-size:16px; letter-spacing:.2px; }
+  .brand-text .sub{ font-size:11.5px; opacity:.82; }
+
+  .lang-chip{
+    display:flex; align-items:center; gap:8px; background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 6px 12px;
+    color:#fff; font-size:13.5px;
+  }
+  .lang-chip select{
+    background:transparent; color:#fff; border:none; font-size:13.5px; font-family:inherit;
+  }
+  .lang-chip select option{ color:#1C2B4A; }
+
+  main{ max-width: 760px; margin: 0 auto; padding: 22px 18px 90px; }
+
+  .progress-wrap{ margin: 6px 0 22px; }
+  .progress-steps{ display:flex; align-items:center; gap:5px; }
+  .progress-steps .seg{ flex:1; height:6px; border-radius: 4px; background: var(--line); }
+  .progress-steps .seg.done{ background: var(--lci-gold); }
+  .progress-steps .seg.current{ background: var(--lci-blue); }
+  .progress-label{ margin-top:8px; font-size: 13px; color: var(--ink-soft); display:flex; justify-content: space-between; }
+  .form-part-badge{
+    display:inline-block; font-size: 11.5px; font-weight:700; letter-spacing:.3px; text-transform: uppercase;
+    color: var(--lci-blue); background: #e7edf9; border-radius: 999px; padding: 4px 11px; margin-bottom: 10px;
+  }
+
+  .card{
+    background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 26px 24px 22px; border: 1px solid rgba(18,44,82,0.05);
+  }
+  .card + .card{ margin-top:16px; }
+
+  .field{ margin-bottom: 20px; }
+  .field:last-child{ margin-bottom:0; }
+  .field-label{ display:block; font-weight:700; font-size:15.5px; margin-bottom:8px; color: var(--lci-blue-dark); }
+  .field-hint{ font-size: 12.5px; color: var(--ink-soft); margin-top:6px; }
+  .req-mark{ color: var(--lci-red); margin-inline-start: 3px; font-weight:700; }
+  .opt-mark{ color: var(--ink-soft); font-weight:400; font-size:12px; margin-inline-start:6px; }
+
+  input[type=text], input[type=date], input[type=email], input[type=tel], input[type=number], textarea, select.plain{
+    width:100%; padding: 12px 13px; border-radius: var(--radius-sm); border: 1.5px solid var(--line);
+    font-size: 16px; font-family: inherit; color: var(--ink); background: #fff;
+  }
+  textarea{ min-height: 90px; resize: vertical; }
+  input:focus, textarea:focus, select:focus{ outline:none; border-color: var(--lci-blue); box-shadow: var(--focus); }
+
+  .choice-grid{ display:flex; flex-wrap:wrap; gap:9px; }
+  .choice{
+    position:relative;
+  }
+  .choice input{ position:absolute; opacity:0; width:1px; height:1px; }
+  .choice label{
+    display:block; cursor:pointer; padding: 11px 16px; border-radius: 999px; border: 1.5px solid var(--line);
+    font-size: 14.5px; color: var(--ink); background:#fff; transition: all .12s ease; user-select:none;
+  }
+  .choice input:checked + label{
+    background: var(--lci-blue); border-color: var(--lci-blue); color:#fff; font-weight:700;
+  }
+  .choice input:focus-visible + label{ box-shadow: var(--focus); }
+  .choice.block label{ display:block; border-radius: var(--radius-sm); padding: 12px 15px; }
+  .choice-grid.stacked{ flex-direction:column; }
+
+  .subfield-group{
+    margin-top:12px; padding: 14px 14px 4px; background: var(--paper-soft); border-radius: var(--radius-sm);
+    border: 1px dashed var(--line);
+  }
+
+  .two-col{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  @media (max-width:560px){ .two-col{ grid-template-columns: 1fr; } }
+
+  .nav-row{ display:flex; justify-content: space-between; gap:12px; margin-top: 22px; }
+  .btn{
+    appearance:none; border:none; border-radius: 999px; padding: 13px 24px; font-size: 15.5px; font-weight:700;
+    cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition: transform .06s ease, opacity .12s ease;
+  }
+  .btn:active{ transform: scale(0.98); }
+  .btn-primary{ background: var(--lci-blue); color:#fff; }
+  .btn-primary:hover{ background: var(--lci-blue-dark); }
+  .btn-ghost{ background: #fff; color: var(--lci-blue-dark); border: 1.5px solid var(--line); }
+  .btn-ghost:hover{ border-color: var(--lci-blue); }
+  .btn-gold{ background: var(--lci-gold); color: var(--lci-blue-dark); }
+  .btn[disabled]{ opacity:.45; cursor:not-allowed; }
+  .btn-full{ width:100%; justify-content:center; }
+
+  .lang-select-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin: 18px 0 22px; }
+  @media (max-width:520px){ .lang-select-grid{ grid-template-columns: 1fr; } }
+  .lang-btn{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding: 15px 18px; border-radius: var(--radius-sm); border: 1.5px solid var(--line); background:#fff;
+    cursor:pointer; font-size: 16px; font-weight:600; color: var(--ink);
+  }
+  .lang-btn:hover{ border-color: var(--lci-blue); background:#f4f7fd; }
+  .lang-btn .native{ font-family: var(--serif); font-style:italic; }
+  .lang-btn .code{ font-size:11px; color: var(--ink-soft); border:1px solid var(--line); border-radius:6px; padding:2px 6px; }
+
+  .hero{
+    text-align:center; padding: 8px 6px 6px;
+  }
+  .hero h1{ font-size: 25px; margin-bottom: 8px; }
+  .hero p{ color: var(--ink-soft); font-size: 15px; max-width: 46ch; margin: 0 auto; }
+
+  .summary-block{ margin-bottom: 18px; }
+  .summary-block h3{ font-size: 16px; border-bottom: 2px solid var(--paper-soft); padding-bottom:8px; margin-bottom:10px; }
+  .summary-row{ display:flex; gap:14px; padding: 7px 0; font-size: 14.5px; border-bottom: 1px solid #eef1f6; }
+  .summary-row:last-child{ border-bottom:none; }
+  .summary-row .k{ flex: 0 0 46%; color: var(--ink-soft); }
+  .summary-row .v{ flex:1; font-weight:600; word-break: break-word; }
+
+  .consent-box{
+    display:flex; gap:12px; align-items:flex-start; padding:16px; border-radius: var(--radius-sm);
+    background: #fff7e6; border: 1.5px solid #f0dca6; margin-top: 8px;
+  }
+  .consent-box input{ margin-top:3px; width:20px; height:20px; flex:none; }
+  .consent-box label{ font-size: 14px; line-height:1.45; }
+
+  .success-wrap{ text-align:center; padding: 30px 10px 10px; }
+  .success-icon{
+    width:64px; height:64px; border-radius:50%; background: var(--lci-gold); color: var(--lci-blue-dark);
+    display:flex; align-items:center; justify-content:center; font-size:30px; margin: 0 auto 16px; font-weight:700;
+  }
+
+  footer.foot{ text-align:center; color: var(--ink-soft); font-size:12px; padding: 26px 12px 40px; }
+
+  /* --- Staff / view mode --- */
+  .staff-topbar{
+    background: var(--paper-soft); border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+    padding: 14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;
+    flex-wrap: wrap;
+  }
+  .staff-topbar select{ padding:9px 12px; border-radius:8px; border:1.5px solid var(--line); font-family:inherit; font-size:14.5px; }
+  .meta-line{ font-size: 12.5px; color: var(--ink-soft); margin-bottom: 4px; }
+
+  .print-only{ display:none; }
+
+  @media print{
+    header.top, .no-print, .nav-row, .staff-topbar, footer.foot, .progress-wrap { display:none !important; }
+    body{ background:#fff; }
+    main{ max-width:100%; padding:0; }
+    .card{ box-shadow:none; border: none; padding: 0; }
+    .print-only{ display:block; }
+    .summary-row{ break-inside: avoid; }
+    .summary-block{ break-inside: avoid-page; }
+  }
+
+  .hidden{ display:none !important; }
+  .error-text{ color: var(--lci-red); font-size:13px; margin-top:6px; display:none; }
+  .field.invalid input, .field.invalid textarea{ border-color: var(--lci-red); }
+  .field.invalid .error-text{ display:block; }
+
+  .badge-part{
+    display:flex; align-items:center; gap:10px; margin-bottom: 4px;
+  }
+  .badge-part .dot{ width:10px; height:10px; border-radius:50%; background: var(--lci-gold); flex:none; }
+</style>
+</head>
+<body>
+<a class="skiplink" href="#main-content">Zum Inhalt springen</a>
+
+<header class="top">
+  <div class="brand">
+    <div class="brand-mark">lci</div>
+    <div class="brand-text">
+      <div class="name" id="orgNameEl">language coach institute</div>
+      <div class="sub" id="appTitleEl">Anmeldung & Sprachlernprofil</div>
+    </div>
+  </div>
+  <div class="lang-chip no-print">
+    <span>🌐</span>
+    <select id="langSwitcher" aria-label="Sprache / Language"></select>
+  </div>
+</header>
+
+<main id="main-content">
+  <div id="screen-lang"></div>
+  <div id="screen-form" class="hidden"></div>
+  <div id="screen-success" class="hidden"></div>
+  <div id="screen-view" class="hidden"></div>
+</main>
+
+<footer class="foot" id="footerNote">language coach institute · Bauhofstraße 3–5, 04103 Leipzig</footer>
+
+<script id="i18n-data" type="application/json">{"langs":["de","en","es","fr","uk","ru","fa","ar","vi","pt"],"langNames":{"de":"Deutsch","en":"English","es":"Español","fr":"Français","uk":"Українська","ru":"Русский","fa":"فارسی","ar":"العربية","vi":"Tiếng Việt","pt":"Português"},"rtl":["ar","fa"],"strings":{"app_title":{"de":"BSK Anmeldung","en":"BSK Anmeldung","es":"BSK Anmeldung","fr":"BSK Anmeldung","uk":"BSK Anmeldung","ru":"BSK Anmeldung","fa":"BSK Anmeldung","ar":"BSK Anmeldung","vi":"BSK Anmeldung","pt":"BSK Anmeldung"},"org_name":{"de":"language coach institute","en":"language coach institute","es":"language coach institute","fr":"language coach institute","uk":"language coach institute","ru":"language coach institute","fa":"language coach institute","ar":"language coach institute","vi":"language coach institute","pt":"language coach institute"},"lang_select_title":{"de":"Willkommen! In welcher Sprache möchten Sie das Formular ausfüllen?","en":"Welcome! Which language would you like to use for this form?","es":"¡Bienvenido/a! ¿En qué idioma desea completar el formulario?","fr":"Bienvenue ! Dans quelle langue souhaitez-vous remplir le formulaire ?","uk":"Ласкаво просимо! Якою мовою ви хочете заповнити анкету?","ru":"Добро пожаловать! На каком языке вы хотите заполнить анкету?","fa":"خوش آمدید! می‌خواهید فرم را به چه زبانی پر کنید؟","ar":"مرحبًا! بأي لغة تريد تعبئة النموذج؟","vi":"Chào mừng! Bạn muốn điền biểu mẫu bằng ngôn ngữ nào?","pt":"Bem-vindo(a)! Em que idioma deseja preencher o formulário?"},"lang_select_sub":{"de":"Deutsch ist die Standardsprache. Sie können jederzeit die Sprache wechseln.","en":"German is the default. You can change the language at any time.","es":"El alemán es el idioma predeterminado. Puede cambiar el idioma en cualquier momento.","fr":"L'allemand est la langue par défaut. Vous pouvez changer de langue à tout moment.","uk":"Німецька — мова за замовчуванням. Ви можете змінити мову в будь-який час.","ru":"Немецкий язык используется по умолчанию. Вы можете сменить язык в любое время.","fa":"زبان پیش‌فرض آلمانی است. در هر زمان می‌توانید زبان را تغییر دهید.","ar":"الألمانية هي اللغة الافتراضية. يمكنك تغيير اللغة في أي وقت.","vi":"Tiếng Đức là ngôn ngữ mặc định. Bạn có thể đổi ngôn ngữ bất cứ lúc nào.","pt":"O alemão é o idioma padrão. Pode mudar de idioma a qualquer momento."},"start_button":{"de":"Formular starten","en":"Start form","es":"Iniciar formulario","fr":"Démarrer le formulaire","uk":"Почати заповнення","ru":"Начать заполнение","fa":"شروع فرم","ar":"بدء النموذج","vi":"Bắt đầu biểu mẫu","pt":"Iniciar formulário"},"btn_next":{"de":"Weiter","en":"Next","es":"Siguiente","fr":"Suivant","uk":"Далі","ru":"Далее","fa":"بعدی","ar":"التالي","vi":"Tiếp","pt":"Seguinte"},"btn_back":{"de":"Zurück","en":"Back","es":"Atrás","fr":"Retour","uk":"Назад","ru":"Назад","fa":"بازگشت","ar":"رجوع","vi":"Quay lại","pt":"Voltar"},"btn_submit":{"de":"Absenden per E-Mail","en":"Send by e-mail","es":"Enviar por correo","fr":"Envoyer par e-mail","uk":"Надіслати електронною поштою","ru":"Отправить по e-mail","fa":"ارسال از طریق ایمیل","ar":"إرسال عبر البريد الإلكتروني","vi":"Gửi qua email","pt":"Enviar por e-mail"},"btn_print":{"de":"Als PDF drucken/speichern","en":"Print / save as PDF","es":"Imprimir / guardar como PDF","fr":"Imprimer / enregistrer en PDF","uk":"Друк / зберегти як PDF","ru":"Печать / сохранить как PDF","fa":"چاپ / ذخیره به‌صورت PDF","ar":"طباعة / حفظ كملف PDF","vi":"In / lưu dưới dạng PDF","pt":"Imprimir / guardar como PDF"},"btn_edit":{"de":"Angaben bearbeiten","en":"Edit answers","es":"Editar respuestas","fr":"Modifier les réponses","uk":"Редагувати відповіді","ru":"Изменить ответы","fa":"ویرایش پاسخ‌ها","ar":"تعديل الإجابات","vi":"Chỉnh sửa câu trả lời","pt":"Editar respostas"},"step_of":{"de":"Schritt {n} von {total}","en":"Step {n} of {total}","es":"Paso {n} de {total}","fr":"Étape {n} sur {total}","uk":"Крок {n} з {total}","ru":"Шаг {n} из {total}","fa":"مرحلهٔ {n} از {total}","ar":"الخطوة {n} من {total}","vi":"Bước {n} trên {total}","pt":"Passo {n} de {total}"},"required_hint":{"de":"Pflichtfeld","en":"Required","es":"Obligatorio","fr":"Obligatoire","uk":"Обов'язково","ru":"Обязательно","fa":"اجباری","ar":"إلزامي","vi":"Bắt buộc","pt":"Obrigatório"},"optional_hint":{"de":"freiwillig","en":"optional","es":"opcional","fr":"facultatif","uk":"необов'язково","ru":"необязательно","fa":"اختیاری","ar":"اختياري","vi":"không bắt buộc","pt":"opcional"},"skip_hint":{"de":"Wenn Sie die Antwort nicht wissen oder nicht beantworten möchten, lassen Sie das Feld frei.","en":"If you don't know the answer or prefer not to answer, leave the field blank.","es":"Si no conoce la respuesta o prefiere no responder, deje el campo en blanco.","fr":"Si vous ne connaissez pas la réponse ou préférez ne pas répondre, laissez le champ vide.","uk":"Якщо ви не знаєте відповіді або не хочете відповідати, залиште поле порожнім.","ru":"Если вы не знаете ответ или не хотите отвечать, оставьте поле пустым.","fa":"اگر پاسخ را نمی‌دانید یا نمی‌خواهید پاسخ دهید، این قسمت را خالی بگذارید.","ar":"إذا كنت لا تعرف الإجابة أو تفضل عدم الإجابة، اترك الحقل فارغًا.","vi":"Nếu bạn không biết câu trả lời hoặc không muốn trả lời, hãy để trống ô này.","pt":"Se não souber a resposta ou preferir não responder, deixe o campo em branco."},"summary_title":{"de":"Übersicht Ihrer Angaben","en":"Summary of your answers","es":"Resumen de sus respuestas","fr":"Récapitulatif de vos réponses","uk":"Огляд ваших відповідей","ru":"Сводка ваших ответов","fa":"خلاصهٔ پاسخ‌های شما","ar":"ملخص إجاباتك","vi":"Tóm tắt các câu trả lời của bạn","pt":"Resumo das suas respostas"},"summary_note":{"de":"Bitte prüfen Sie Ihre Angaben. Beim Absenden öffnet sich Ihr E-Mail-Programm mit einer vorausgefüllten Nachricht an unser Büro. Bitte tippen Sie dort nur noch auf „Senden“.","en":"Please check your answers. Sending will open your e-mail app with a pre-filled message to our office. Just tap \"Send\" there.","es":"Por favor, revise sus respuestas. Al enviar se abrirá su aplicación de correo con un mensaje ya redactado para nuestra oficina. Solo tiene que pulsar «Enviar».","fr":"Merci de vérifier vos réponses. L'envoi ouvrira votre application e-mail avec un message pré-rempli pour notre bureau. Il vous suffira d'appuyer sur « Envoyer ».","uk":"Будь ласка, перевірте свої відповіді. Після натискання «Надіслати» відкриється ваша поштова програма з готовим листом до нашого офісу. Просто натисніть «Надіслати».","ru":"Пожалуйста, проверьте свои ответы. При отправке откроется ваша почтовая программа с готовым письмом в наш офис. Останется только нажать «Отправить».","fa":"لطفاً پاسخ‌های خود را بررسی کنید. با ارسال، برنامهٔ ایمیل شما با پیامی از پیش نوشته‌شده برای دفتر ما باز می‌شود. فقط کافی است روی «ارسال» بزنید.","ar":"يرجى مراجعة إجاباتك. عند الإرسال سيُفتح تطبيق البريد الإلكتروني برسالة معدة مسبقًا إلى مكتبنا. ما عليك سوى الضغط على «إرسال».","vi":"Vui lòng kiểm tra lại câu trả lời của bạn. Khi gửi, ứng dụng email sẽ mở với nội dung đã soạn sẵn gửi tới văn phòng chúng tôi. Bạn chỉ cần nhấn \"Gửi\".","pt":"Por favor, verifique as suas respostas. Ao enviar, abrir-se-á a sua aplicação de e-mail com uma mensagem já preenchida para o nosso escritório. Basta clicar em «Enviar»."},"consent_label":{"de":"Ich habe das Infoblatt zur Datenverarbeitung im BSK-Verfahren (BAMF) erhalten.","en":"I have received the information sheet on data processing in the BSK procedure (BAMF).","es":"He recibido la hoja informativa sobre el tratamiento de datos en el procedimiento BSK (BAMF).","fr":"J'ai reçu la fiche d'information sur le traitement des données dans la procédure BSK (BAMF).","uk":"Я отримав(-ла) інформаційний листок про обробку даних у процедурі BSK (BAMF).","ru":"Я получил(а) информационный листок об обработке данных в процедуре BSK (BAMF).","fa":"برگهٔ اطلاعات مربوط به پردازش داده‌ها در روند BSK (اداره BAMF) را دریافت کرده‌ام.","ar":"لقد استلمت ورقة المعلومات حول معالجة البيانات في إجراء BSK (BAMF).","vi":"Tôi đã nhận được tờ thông tin về xử lý dữ liệu trong thủ tục BSK (BAMF).","pt":"Recebi a folha informativa sobre o tratamento de dados no procedimento BSK (BAMF)."},"success_title":{"de":"Fast geschafft!","en":"Almost done!","es":"¡Casi listo!","fr":"Presque terminé !","uk":"Майже готово!","ru":"Почти готово!","fa":"تقریباً تمام شد!","ar":"على وشك الانتهاء!","vi":"Sắp xong rồi!","pt":"Quase terminado!"},"success_body":{"de":"Ihr E-Mail-Programm öffnet sich mit einer vorausgefüllten Nachricht. Bitte senden Sie diese E-Mail an unser Büro. Falls sich nichts öffnet, nutzen Sie den Button unten.","en":"Your e-mail app should open with a pre-filled message. Please send that e-mail to our office. If nothing opens, use the button below.","es":"Su aplicación de correo debería abrirse con un mensaje ya redactado. Envíe ese correo a nuestra oficina. Si no se abre nada, use el botón de abajo.","fr":"Votre application e-mail devrait s'ouvrir avec un message pré-rempli. Merci d'envoyer cet e-mail à notre bureau. Si rien ne s'ouvre, utilisez le bouton ci-dessous.","uk":"Ваша поштова програма має відкритися з готовим листом. Будь ласка, надішліть цей лист до нашого офісу. Якщо нічого не відкрилося, скористайтеся кнопкою нижче.","ru":"Должна открыться ваша почтовая программа с готовым письмом. Пожалуйста, отправьте это письмо в наш офис. Если ничего не открылось, используйте кнопку ниже.","fa":"برنامهٔ ایمیل شما باید با پیامی از پیش نوشته‌شده باز شود. لطفاً آن ایمیل را برای دفتر ما ارسال کنید. اگر چیزی باز نشد، از دکمهٔ زیر استفاده کنید.","ar":"من المفترض أن يُفتح تطبيق بريدك الإلكتروني برسالة معدة مسبقًا. يرجى إرسال هذه الرسالة إلى مكتبنا. إذا لم يُفتح شيء، استخدم الزر أدناه.","vi":"Ứng dụng email của bạn sẽ mở với nội dung đã soạn sẵn. Vui lòng gửi email đó tới văn phòng của chúng tôi. Nếu không có gì mở ra, hãy dùng nút bên dưới.","pt":"A sua aplicação de e-mail deve abrir-se com uma mensagem pré-preenchida. Por favor, envie esse e-mail para o nosso escritório. Se nada se abrir, utilize o botão abaixo."},"retry_mail_button":{"de":"E-Mail-Programm erneut öffnen","en":"Open e-mail app again","es":"Abrir la aplicación de correo de nuevo","fr":"Rouvrir l'application e-mail","uk":"Відкрити поштову програму знову","ru":"Открыть почтовую программу снова","fa":"باز کردن دوبارهٔ برنامهٔ ایمیل","ar":"إعادة فتح تطبيق البريد","vi":"Mở lại ứng dụng email","pt":"Abrir novamente a aplicação de e-mail"},"staff_view_title":{"de":"Ansicht für Mitarbeitende","en":"Staff view","es":"Vista para el personal","fr":"Vue pour le personnel","uk":"Перегляд для співробітників","ru":"Просмотр для сотрудников","fa":"نمای کارکنان","ar":"عرض الموظفين","vi":"Giao diện dành cho nhân viên","pt":"Vista para a equipa"},"staff_view_sub":{"de":"So sehen Sie die übermittelten Daten. Wählen Sie Ihre Anzeigesprache und drucken Sie das Formular für die Akte / Unterschrift aus.","en":"This is how you view the submitted data. Choose your display language and print the form for the file / signature.","es":"Así puede ver los datos enviados. Elija su idioma de visualización e imprima el formulario para el expediente / la firma.","fr":"Voici comment consulter les données transmises. Choisissez votre langue d'affichage et imprimez le formulaire pour le dossier / la signature.","uk":"Так ви можете переглянути надіслані дані. Оберіть мову відображення та роздрукуйте форму для теки / підпису.","ru":"Так вы можете просмотреть переданные данные. Выберите язык отображения и распечатайте форму для дела / подписи.","fa":"به این صورت می‌توانید داده‌های ارسالی را مشاهده کنید. زبان نمایش را انتخاب کرده و فرم را برای پرونده/امضا چاپ کنید.","ar":"هكذا يمكنك عرض البيانات المُرسلة. اختر لغة العرض واطبع النموذج للملف / التوقيع.","vi":"Đây là cách bạn xem dữ liệu đã gửi. Chọn ngôn ngữ hiển thị và in biểu mẫu để lưu hồ sơ / ký tên.","pt":"É assim que pode ver os dados enviados. Escolha o seu idioma de visualização e imprima o formulário para o processo / assinatura."},"display_language_label":{"de":"Anzeigesprache","en":"Display language","es":"Idioma de visualización","fr":"Langue d'affichage","uk":"Мова відображення","ru":"Язык отображения","fa":"زبان نمایش","ar":"لغة العرض","vi":"Ngôn ngữ hiển thị","pt":"Idioma de visualização"},"submitted_in_lang":{"de":"Ausgefüllt in: {lang}","en":"Filled in: {lang}","es":"Completado en: {lang}","fr":"Rempli en : {lang}","uk":"Заповнено мовою: {lang}","ru":"Заполнено на языке: {lang}","fa":"تکمیل‌شده به زبان: {lang}","ar":"تمت التعبئة باللغة: {lang}","vi":"Điền bằng: {lang}","pt":"Preenchido em: {lang}"},"submitted_on":{"de":"Übermittelt am","en":"Submitted on","es":"Enviado el","fr":"Transmis le","uk":"Надіслано","ru":"Отправлено","fa":"تاریخ ارسال","ar":"تاريخ الإرسال","vi":"Đã gửi ngày","pt":"Enviado em"},"not_specified":{"de":"—","en":"—","es":"—","fr":"—","uk":"—","ru":"—","fa":"—","ar":"—","vi":"—","pt":"—"},"signature_line":{"de":"Datum, Unterschrift Teilnehmer/in","en":"Date, participant's signature","es":"Fecha, firma del/de la participante","fr":"Date, signature du/de la participant(e)","uk":"Дата, підпис учасника/учасниці","ru":"Дата, подпись участника/участницы","fa":"تاریخ، امضای شرکت‌کننده","ar":"التاريخ، توقيع المشارك/المشاركة","vi":"Ngày, chữ ký học viên","pt":"Data, assinatura do/da participante"},"office_use_only":{"de":"Nur für den internen Gebrauch (LCI)","en":"For internal use only (LCI)","es":"Solo para uso interno (LCI)","fr":"Réservé à l'usage interne (LCI)","uk":"Лише для внутрішнього використання (LCI)","ru":"Только для внутреннего использования (LCI)","fa":"فقط برای استفادهٔ داخلی (LCI)","ar":"للاستخدام الداخلي فقط (LCI)","vi":"Chỉ dùng nội bộ (LCI)","pt":"Apenas para uso interno (LCI)"},"footer_note":{"de":"language coach institute · Bauhofstraße 3–5, 04103 Leipzig","en":"language coach institute · Bauhofstraße 3–5, 04103 Leipzig","es":"language coach institute · Bauhofstraße 3–5, 04103 Leipzig","fr":"language coach institute · Bauhofstraße 3–5, 04103 Leipzig","uk":"language coach institute · Bauhofstraße 3–5, 04103 Leipzig","ru":"language coach institute · Bauhofstraße 3–5, 04103 Leipzig","fa":"language coach institute · Bauhofstraße 3–5, 04103 Leipzig","ar":"language coach institute · Bauhofstraße 3–5, 04103 Leipzig","vi":"language coach institute · Bauhofstraße 3–5, 04103 Leipzig","pt":"language coach institute · Bauhofstraße 3–5, 04103 Leipzig"},"add_language_button":{"de":"+ Weitere Sprache hinzufügen","en":"+ Add another language","es":"+ Añadir otro idioma","fr":"+ Ajouter une autre langue","uk":"+ Додати ще одну мову","ru":"+ Добавить ещё один язык","fa":"+ افزودن زبان دیگر","ar":"+ إضافة لغة أخرى","vi":"+ Thêm ngôn ngữ khác","pt":"+ Adicionar outro idioma"},"remove_button":{"de":"Entfernen","en":"Remove","es":"Eliminar","fr":"Supprimer","uk":"Видалити","ru":"Удалить","fa":"حذف","ar":"إزالة","vi":"Xóa","pt":"Remover"},"language_name_placeholder":{"de":"z. B. Kurdisch","en":"e.g. Kurdish","es":"p. ej. kurdo","fr":"p. ex. kurde","uk":"напр., курдська","ru":"напр., курдский","fa":"مثلاً کردی","ar":"مثلاً الكردية","vi":"ví dụ: tiếng Kurd","pt":"p. ex. curdo"},"form_part_registration":{"de":"Teil 1 · Anmeldeformular (BSK)","en":"Part 1 · Registration form (BSK)","es":"Parte 1 · Formulario de inscripción (BSK)","fr":"Partie 1 · Formulaire d'inscription (BSK)","uk":"Частина 1 · Реєстраційна форма (BSK)","ru":"Часть 1 · Регистрационная форма (BSK)","fa":"بخش ۱ · فرم ثبت‌نام (BSK)","ar":"الجزء 1 · نموذج التسجيل (BSK)","vi":"Phần 1 · Đơn đăng ký (BSK)","pt":"Parte 1 · Formulário de inscrição (BSK)"},"form_part_prognosebogen":{"de":"Teil 2 · Fragebogen zur Prognose des Lernwegs (BAMF)","en":"Part 2 · Questionnaire on the learning path prognosis (BAMF)","es":"Parte 2 · Cuestionario de pronóstico de la trayectoria de aprendizaje (BAMF)","fr":"Partie 2 · Questionnaire de pronostic du parcours d'apprentissage (BAMF)","uk":"Частина 2 · Анкета прогнозу навчального шляху (BAMF)","ru":"Часть 2 · Анкета прогноза учебного пути (BAMF)","fa":"بخش ۲ · پرسشنامهٔ پیش‌بینی روند یادگیری (BAMF)","ar":"الجزء 2 · استبيان توقع مسار التعلم (BAMF)","vi":"Phần 2 · Bảng câu hỏi dự đoán lộ trình học (BAMF)","pt":"Parte 2 · Questionário de prognóstico do percurso de aprendizagem (BAMF)"},"sec_personal":{"de":"Persönliche Daten","en":"Personal details","es":"Datos personales","fr":"Données personnelles","uk":"Особисті дані","ru":"Личные данные","fa":"اطلاعات شخصی","ar":"البيانات الشخصية","vi":"Thông tin cá nhân","pt":"Dados pessoais"},"sec_course_history":{"de":"Sprachkurse & Prüfungen","en":"Language courses & exams","es":"Cursos de idiomas y exámenes","fr":"Cours de langue et examens","uk":"Мовні курси та іспити","ru":"Языковые курсы и экзамены","fa":"دوره‌های زبان و آزمون‌ها","ar":"الدورات اللغوية والامتحانات","vi":"Khóa học tiếng & kỳ thi","pt":"Cursos de idiomas e exames"},"sec_person":{"de":"Zu Ihrer Person","en":"About you","es":"Sobre usted","fr":"À propos de vous","uk":"Про вас","ru":"О вас","fa":"دربارهٔ شما","ar":"عنك","vi":"Về bạn","pt":"Sobre você"},"sec_bildung":{"de":"Ihr Bildungsweg","en":"Your education","es":"Su trayectoria educativa","fr":"Votre parcours scolaire","uk":"Ваша освіта","ru":"Ваше образование","fa":"مسیر تحصیلی شما","ar":"مسارك التعليمي","vi":"Quá trình học vấn của bạn","pt":"O seu percurso escolar"},"sec_leben":{"de":"Ihr Leben in Deutschland","en":"Your life in Germany","es":"Su vida en Alemania","fr":"Votre vie en Allemagne","uk":"Ваше життя в Німеччині","ru":"Ваша жизнь в Германии","fa":"زندگی شما در آلمان","ar":"حياتك في ألمانيا","vi":"Cuộc sống của bạn ở Đức","pt":"A sua vida na Alemanha"},"sec_deutsch":{"de":"Ihre Deutschkenntnisse","en":"Your German skills","es":"Sus conocimientos de alemán","fr":"Vos connaissances d'allemand","uk":"Ваш рівень німецької","ru":"Ваш уровень немецкого","fa":"سطح زبان آلمانی شما","ar":"مستوى اللغة الألمانية لديك","vi":"Trình độ tiếng Đức của bạn","pt":"Os seus conhecimentos de alemão"},"sec_fremdsprachen":{"de":"Ihre Fremdsprachen","en":"Your foreign languages","es":"Sus otros idiomas","fr":"Vos autres langues","uk":"Ваші іноземні мови","ru":"Ваши иностранные языки","fa":"زبان‌های خارجی شما","ar":"لغاتك الأجنبية","vi":"Các ngoại ngữ của bạn","pt":"Os seus outros idiomas"},"sec_medien":{"de":"Mediennutzung","en":"Media use","es":"Uso de medios","fr":"Utilisation des médias","uk":"Використання медіа","ru":"Использование медиа","fa":"استفاده از رسانه","ar":"استخدام الوسائط","vi":"Sử dụng phương tiện truyền thông","pt":"Uso de meios de comunicação"},"sec_summary":{"de":"Übersicht & Absenden","en":"Summary & send","es":"Resumen y envío","fr":"Récapitulatif et envoi","uk":"Огляд і надсилання","ru":"Сводка и отправка","fa":"خلاصه و ارسال","ar":"ملخص وإرسال","vi":"Tóm tắt & gửi","pt":"Resumo e envio"},"f_geschlecht":{"de":"Geschlecht","en":"Gender","es":"Sexo","fr":"Sexe","uk":"Стать","ru":"Пол","fa":"جنسیت","ar":"الجنس","vi":"Giới tính","pt":"Sexo"},"f_geschlecht_m":{"de":"männlich","en":"male","es":"masculino","fr":"masculin","uk":"чоловіча","ru":"мужской","fa":"مرد","ar":"ذكر","vi":"Nam","pt":"masculino"},"f_geschlecht_w":{"de":"weiblich","en":"female","es":"femenino","fr":"féminin","uk":"жіноча","ru":"женский","fa":"زن","ar":"أنثى","vi":"Nữ","pt":"feminino"},"f_geschlecht_d":{"de":"divers","en":"diverse","es":"diverso","fr":"divers","uk":"інша","ru":"иное","fa":"غیره","ar":"آخر","vi":"Khác","pt":"diverso"},"f_familienname":{"de":"Familienname","en":"Surname","es":"Apellido(s)","fr":"Nom de famille","uk":"Прізвище","ru":"Фамилия","fa":"نام خانوادگی","ar":"اسم العائلة","vi":"Họ","pt":"Apelido"},"f_vorname":{"de":"Vorname","en":"First name","es":"Nombre","fr":"Prénom","uk":"Ім'я","ru":"Имя","fa":"نام","ar":"الاسم الأول","vi":"Tên","pt":"Nome próprio"},"f_geburtsdatum":{"de":"Geburtsdatum","en":"Date of birth","es":"Fecha de nacimiento","fr":"Date de naissance","uk":"Дата народження","ru":"Дата рождения","fa":"تاریخ تولد","ar":"تاريخ الميلاد","vi":"Ngày sinh","pt":"Data de nascimento"},"f_muttersprache":{"de":"Muttersprache","en":"Native language","es":"Idioma materno","fr":"Langue maternelle","uk":"Рідна мова","ru":"Родной язык","fa":"زبان مادری","ar":"اللغة الأم","vi":"Tiếng mẹ đẻ","pt":"Língua materna"},"f_geburtsort":{"de":"Geburtsort","en":"Place of birth","es":"Lugar de nacimiento","fr":"Lieu de naissance","uk":"Місце народження","ru":"Место рождения","fa":"محل تولد","ar":"مكان الميلاد","vi":"Nơi sinh","pt":"Local de nascimento"},"f_geburtsland":{"de":"Geburtsland","en":"Country of birth","es":"País de nacimiento","fr":"Pays de naissance","uk":"Країна народження","ru":"Страна рождения","fa":"کشور محل تولد","ar":"بلد الميلاد","vi":"Quốc gia sinh","pt":"País de nascimento"},"f_herkunftsland":{"de":"Herkunftsland","en":"Country of origin","es":"País de origen","fr":"Pays d'origine","uk":"Країна походження","ru":"Страна происхождения","fa":"کشور مبدأ","ar":"بلد المنشأ","vi":"Quốc gia xuất xứ","pt":"País de origem"},"f_aufenthaltsstatus":{"de":"Aufenthaltsstatus","en":"Residence status","es":"Estatus de residencia","fr":"Statut de séjour","uk":"Статус перебування","ru":"Статус пребывания","fa":"وضعیت اقامت","ar":"وضع الإقامة","vi":"Tình trạng cư trú","pt":"Estatuto de residência"},"f_strasse":{"de":"Straße/Hausnummer","en":"Street/house number","es":"Calle/número","fr":"Rue/numéro","uk":"Вулиця/номер будинку","ru":"Улица/номер дома","fa":"خیابان/شماره پلاک","ar":"الشارع/رقم المنزل","vi":"Đường/số nhà","pt":"Rua/número"},"f_plz_ort":{"de":"PLZ/Ort","en":"Postal code/City","es":"Código postal/Ciudad","fr":"Code postal/Ville","uk":"Індекс/Місто","ru":"Индекс/Город","fa":"کدپستی/شهر","ar":"الرمز البريدي/المدينة","vi":"Mã bưu điện/Thành phố","pt":"Código postal/Cidade"},"f_telefon":{"de":"Telefonnummer","en":"Phone number","es":"Número de teléfono","fr":"Numéro de téléphone","uk":"Номер телефону","ru":"Номер телефона","fa":"شماره تلفن","ar":"رقم الهاتف","vi":"Số điện thoại","pt":"Número de telefone"},"f_email":{"de":"E-Mail","en":"E-mail","es":"Correo electrónico","fr":"E-mail","uk":"Електронна пошта","ru":"Электронная почта","fa":"ایمیل","ar":"البريد الإلكتروني","vi":"Email","pt":"E-mail"},"f_beruf":{"de":"Beruf","en":"Occupation","es":"Profesión","fr":"Profession","uk":"Професія","ru":"Профессия","fa":"شغل","ar":"المهنة","vi":"Nghề nghiệp","pt":"Profissão"},"f_kurs_besucht_q":{"de":"Haben Sie bereits einen Deutschsprachkurs besucht?","en":"Have you already attended a German language course?","es":"¿Ya ha asistido a un curso de alemán?","fr":"Avez-vous déjà suivi un cours d'allemand ?","uk":"Ви вже відвідували курс німецької мови?","ru":"Вы уже посещали курс немецкого языка?","fa":"آیا قبلاً در دورهٔ زبان آلمانی شرکت کرده‌اید؟","ar":"هل حضرت دورة لغة ألمانية من قبل؟","vi":"Bạn đã từng tham gia khóa học tiếng Đức chưa?","pt":"Já frequentou um curso de alemão?"},"f_kurs_art_frage":{"de":"Was für ein Kurs war das?","en":"What kind of course was it?","es":"¿Qué tipo de curso fue?","fr":"De quel type de cours s'agissait-il ?","uk":"Який це був курс?","ru":"Что это был за курс?","fa":"آن دوره چه نوع دوره‌ای بود؟","ar":"ما نوع تلك الدورة؟","vi":"Đó là khóa học loại gì?","pt":"Que tipo de curso foi?"},"f_kurs_integration":{"de":"Integrationskurs allgemein","en":"General integration course","es":"Curso de integración general","fr":"Cours d'intégration général","uk":"Загальний інтеграційний курс","ru":"Общий интеграционный курс","fa":"دورهٔ ادغام عمومی","ar":"دورة اندماج عامة","vi":"Khóa hội nhập tổng quát","pt":"Curso de integração geral"},"f_kurs_frauen":{"de":"Fraueintegrationskurs","en":"Women's integration course","es":"Curso de integración para mujeres","fr":"Cours d'intégration pour femmes","uk":"Інтеграційний курс для жінок","ru":"Интеграционный курс для женщин","fa":"دورهٔ ادغام ویژهٔ زنان","ar":"دورة اندماج للنساء","vi":"Khóa hội nhập dành cho phụ nữ","pt":"Curso de integração para mulheres"},"f_kurs_alpha":{"de":"Alphabetisierungskurs","en":"Literacy course","es":"Curso de alfabetización","fr":"Cours d'alphabétisation","uk":"Курс лікнепу","ru":"Курс ликвидации неграмотности","fa":"دورهٔ سوادآموزی","ar":"دورة محو الأمية","vi":"Khóa xóa mù chữ","pt":"Curso de alfabetização"},"f_kurs_jugend":{"de":"Jugendintegrationskurs","en":"Youth integration course","es":"Curso de integración juvenil","fr":"Cours d'intégration pour jeunes","uk":"Молодіжний інтеграційний курс","ru":"Молодёжный интеграционный курс","fa":"دورهٔ ادغام جوانان","ar":"دورة اندماج للشباب","vi":"Khóa hội nhập dành cho thanh thiếu niên","pt":"Curso de integração para jovens"},"f_kurs_sonstiges":{"de":"Sonstiges","en":"Other","es":"Otro","fr":"Autre","uk":"Інше","ru":"Другое","fa":"سایر","ar":"أخرى","vi":"Khác","pt":"Outro"},"f_pruefung_q":{"de":"Haben Sie eine Prüfung abgelegt?","en":"Have you taken an exam?","es":"¿Ha realizado algún examen?","fr":"Avez-vous passé un examen ?","uk":"Ви складали іспит?","ru":"Вы сдавали экзамен?","fa":"آیا آزمونی داده‌اید؟","ar":"هل خضعت لامتحان؟","vi":"Bạn đã từng thi chưa?","pt":"Já realizou algum exame?"},"f_pruefung_niveau_q":{"de":"Welches Niveau?","en":"Which level?","es":"¿Qué nivel?","fr":"Quel niveau ?","uk":"Який рівень?","ru":"Какой уровень?","fa":"چه سطحی؟","ar":"أي مستوى؟","vi":"Trình độ nào?","pt":"Qual nível?"},"f_pruefung_sonstige":{"de":"sonstige","en":"other","es":"otro","fr":"autre","uk":"інший","ru":"другой","fa":"سایر","ar":"أخرى","vi":"khác","pt":"outro"},"f_infoblatt_label":{"de":"Infoblatt zur Datenverarbeitung im BSK-Verfahren (BAMF) erhalten","en":"Received the information sheet on data processing in the BSK procedure (BAMF)","es":"Recibió la hoja informativa sobre el tratamiento de datos en el procedimiento BSK (BAMF)","fr":"A reçu la fiche d'information sur le traitement des données dans la procédure BSK (BAMF)","uk":"Отримано інформаційний листок про обробку даних BSK (BAMF)","ru":"Получен информационный листок об обработке данных BSK (BAMF)","fa":"برگهٔ اطلاعات پردازش داده‌های BSK (BAMF) دریافت شد","ar":"تم استلام ورقة معلومات معالجة بيانات BSK (BAMF)","vi":"Đã nhận tờ thông tin xử lý dữ liệu BSK (BAMF)","pt":"Recebeu a folha informativa sobre o tratamento de dados no procedimento BSK (BAMF)"},"f_bemerkungen_label":{"de":"Sonstige Bemerkungen und Informationen","en":"Other remarks and information","es":"Otras observaciones e información","fr":"Autres remarques et informations","uk":"Інші зауваження та інформація","ru":"Прочие замечания и информация","fa":"سایر توضیحات و اطلاعات","ar":"ملاحظات ومعلومات أخرى","vi":"Ghi chú và thông tin khác","pt":"Outras observações e informações"},"c_yes":{"de":"Ja","en":"Yes","es":"Sí","fr":"Oui","uk":"Так","ru":"Да","fa":"بله","ar":"نعم","vi":"Có","pt":"Sim"},"c_no":{"de":"Nein","en":"No","es":"No","fr":"Non","uk":"Ні","ru":"Нет","fa":"خیر","ar":"لا","vi":"Không","pt":"Não"},"c_dur_lt1":{"de":"weniger als 1 Jahr","en":"less than 1 year","es":"menos de 1 año","fr":"moins d'1 an","uk":"менше 1 року","ru":"менее 1 года","fa":"کمتر از ۱ سال","ar":"أقل من سنة واحدة","vi":"dưới 1 năm","pt":"menos de 1 ano"},"c_dur_1_2":{"de":"1–2 Jahre","en":"1–2 years","es":"1–2 años","fr":"1 à 2 ans","uk":"1–2 роки","ru":"1–2 года","fa":"۱ تا ۲ سال","ar":"سنة إلى سنتين","vi":"1–2 năm","pt":"1–2 anos"},"c_dur_3_5":{"de":"3–5 Jahre","en":"3–5 years","es":"3–5 años","fr":"3 à 5 ans","uk":"3–5 років","ru":"3–5 лет","fa":"۳ تا ۵ سال","ar":"3 إلى 5 سنوات","vi":"3–5 năm","pt":"3–5 anos"},"c_dur_gt5":{"de":"mehr als 5 Jahre","en":"more than 5 years","es":"más de 5 años","fr":"plus de 5 ans","uk":"понад 5 років","ru":"более 5 лет","fa":"بیش از ۵ سال","ar":"أكثر من 5 سنوات","vi":"trên 5 năm","pt":"mais de 5 anos"},"c_dur_none":{"de":"noch gar nicht","en":"not yet","es":"todavía no","fr":"pas encore","uk":"ще ні","ru":"ещё нет","fa":"هنوز نه","ar":"ليس بعد","vi":"chưa bao giờ","pt":"ainda não"},"c_freq_daily":{"de":"täglich","en":"daily","es":"a diario","fr":"tous les jours","uk":"щодня","ru":"ежедневно","fa":"هر روز","ar":"يوميًا","vi":"hằng ngày","pt":"diariamente"},"c_freq_several_week":{"de":"mehrmals pro Woche","en":"several times a week","es":"varias veces por semana","fr":"plusieurs fois par semaine","uk":"кілька разів на тиждень","ru":"несколько раз в неделю","fa":"چند بار در هفته","ar":"عدة مرات في الأسبوع","vi":"vài lần một tuần","pt":"várias vezes por semana"},"c_freq_once_week":{"de":"einmal pro Woche","en":"once a week","es":"una vez por semana","fr":"une fois par semaine","uk":"раз на тиждень","ru":"раз в неделю","fa":"یک بار در هفته","ar":"مرة واحدة في الأسبوع","vi":"một lần một tuần","pt":"uma vez por semana"},"c_freq_rarely":{"de":"seltener","en":"less often","es":"con menos frecuencia","fr":"plus rarement","uk":"рідше","ru":"реже","fa":"کمتر","ar":"أقل من ذلك","vi":"ít hơn","pt":"com menos frequência"},"c_freq_never":{"de":"nie","en":"never","es":"nunca","fr":"jamais","uk":"ніколи","ru":"никогда","fa":"هرگز","ar":"أبدًا","vi":"không bao giờ","pt":"nunca"},"c_learn_school":{"de":"in der Schule (z. B. am Gymnasium)/in der Universität","en":"at school (e.g. secondary school) / at university","es":"en la escuela (p. ej. instituto) / en la universidad","fr":"à l'école (p. ex. lycée) / à l'université","uk":"у школі (напр., гімназії) / в університеті","ru":"в школе (напр., гимназии) / в университете","fa":"در مدرسه (مثلاً دبیرستان) / در دانشگاه","ar":"في المدرسة (مثل الثانوية) / في الجامعة","vi":"ở trường (ví dụ trường trung học) / ở đại học","pt":"na escola (p. ex. liceu) / na universidade"},"c_learn_course":{"de":"in einem Sprachkurs an einer Sprach- oder Volkshochschule/mit einem Privatlehrer","en":"in a language course at a language school or adult education centre / with a private tutor","es":"en un curso de idiomas en una academia o centro de educación de adultos / con un profesor particular","fr":"dans un cours de langue en école de langues ou en centre d'éducation pour adultes / avec un professeur particulier","uk":"на мовних курсах у мовній школі чи народному університеті / з приватним викладачем","ru":"на языковых курсах в языковой школе или народном университете / с частным преподавателем","fa":"در یک دورهٔ زبان در آموزشگاه زبان یا مرکز آموزش بزرگسالان / با معلم خصوصی","ar":"في دورة لغة بمدرسة لغات أو مركز تعليم الكبار / مع معلم خاص","vi":"tại một khóa học ngôn ngữ ở trường ngoại ngữ hoặc trung tâm giáo dục người lớn / với gia sư riêng","pt":"num curso de idiomas numa escola de línguas ou centro de educação de adultos / com um professor particular"},"c_learn_family":{"de":"in der Familie/im Alltag/bei der Arbeit","en":"within the family / in daily life / at work","es":"en familia / en la vida cotidiana / en el trabajo","fr":"en famille / au quotidien / au travail","uk":"у сім'ї / у повсякденному житті / на роботі","ru":"в семье / в повседневной жизни / на работе","fa":"در خانواده / در زندگی روزمره / در محل کار","ar":"في العائلة / في الحياة اليومية / في العمل","vi":"trong gia đình / trong cuộc sống hằng ngày / tại nơi làm việc","pt":"em família / no dia a dia / no trabalho"},"c_learn_self":{"de":"im Selbststudium (z. B. mit einer App, mithilfe von Videos, mithilfe von Büchern)","en":"self-study (e.g. with an app, videos, or books)","es":"autoaprendizaje (p. ej. con una app, vídeos o libros)","fr":"en autodidacte (p. ex. avec une appli, des vidéos ou des livres)","uk":"самостійно (напр., за допомогою застосунку, відео, книг)","ru":"самостоятельно (напр., с помощью приложения, видео, книг)","fa":"خودآموزی (مثلاً با یک اپلیکیشن، ویدیو یا کتاب)","ar":"دراسة ذاتية (مثل استخدام تطبيق أو مقاطع فيديو أو كتب)","vi":"tự học (ví dụ bằng ứng dụng, video hoặc sách)","pt":"autoaprendizagem (p. ex. com uma aplicação, vídeos ou livros)"},"q1":{"de":"Wie alt sind Sie?","en":"How old are you?","es":"¿Qué edad tiene?","fr":"Quel âge avez-vous ?","uk":"Скільки вам років?","ru":"Сколько вам лет?","fa":"چند سال دارید؟","ar":"كم عمرك؟","vi":"Bạn bao nhiêu tuổi?","pt":"Que idade tem?"},"q2":{"de":"Haben Sie Kinder?","en":"Do you have children?","es":"¿Tiene hijos?","fr":"Avez-vous des enfants ?","uk":"У вас є діти?","ru":"У вас есть дети?","fa":"آیا فرزند دارید؟","ar":"هل لديك أطفال؟","vi":"Bạn có con không?","pt":"Tem filhos?"},"q3_anzahl":{"de":"Anzahl der Kinder","en":"Number of children","es":"Número de hijos","fr":"Nombre d'enfants","uk":"Кількість дітей","ru":"Количество детей","fa":"تعداد فرزندان","ar":"عدد الأطفال","vi":"Số con","pt":"Número de filhos"},"q3_alter":{"de":"Alter der Kinder","en":"Age(s) of the children","es":"Edad(es) de los hijos","fr":"Âge des enfants","uk":"Вік дітей","ru":"Возраст детей","fa":"سن فرزندان","ar":"أعمار الأطفال","vi":"Tuổi của các con","pt":"Idade(s) dos filhos"},"q4":{"de":"Wo werden Ihre Kinder betreut?","en":"Where are your children looked after?","es":"¿Dónde cuidan a sus hijos?","fr":"Où vos enfants sont-ils gardés ?","uk":"Де доглядають за вашими дітьми?","ru":"Где присматривают за вашими детьми?","fa":"فرزندان شما کجا نگهداری می‌شوند؟","ar":"أين يُعتنى بأطفالك؟","vi":"Con bạn được chăm sóc ở đâu?","pt":"Onde é que os seus filhos são cuidados?"},"q4_home":{"de":"ausschließlich zu Hause","en":"exclusively at home","es":"exclusivamente en casa","fr":"exclusivement à la maison","uk":"виключно вдома","ru":"исключительно дома","fa":"فقط در خانه","ar":"في المنزل فقط","vi":"chỉ ở nhà","pt":"exclusivamente em casa"},"q4_kita":{"de":"in einer Kindertageseinrichtung oder Schule","en":"at a daycare centre or school","es":"en una guardería o escuela","fr":"en crèche/garderie ou à l'école","uk":"у дитячому садку чи школі","ru":"в детском саду или школе","fa":"در مهدکودک یا مدرسه","ar":"في حضانة أو مدرسة","vi":"tại nhà trẻ hoặc trường học","pt":"numa creche/infantário ou escola"},"q4_none":{"de":"Ich habe noch keine Betreuung für mein(e) Kind(er).","en":"I don't have childcare yet.","es":"Todavía no tengo cuidado para mi(s) hijo(s).","fr":"Je n'ai pas encore de garde pour mon/mes enfant(s).","uk":"У мене ще немає догляду за дитиною/дітьми.","ru":"У меня пока нет присмотра за ребёнком/детьми.","fa":"هنوز نگهداری برای فرزندم/فرزندانم پیدا نکرده‌ام.","ar":"ليس لدي رعاية لطفلي/أطفالي بعد.","vi":"Tôi chưa có nơi trông con.","pt":"Ainda não tenho cuidados para o(s) meu(s) filho(s)."},"q5":{"de":"Wie lange sind Sie zur Schule gegangen?","en":"How long did you go to school?","es":"¿Cuánto tiempo estuvo escolarizado/a?","fr":"Combien de temps êtes-vous allé(e) à l'école ?","uk":"Скільки років ви навчалися в школі?","ru":"Сколько лет вы учились в школе?","fa":"چند سال به مدرسه رفته‌اید؟","ar":"كم من الوقت ذهبت إلى المدرسة؟","vi":"Bạn đã đi học bao nhiêu năm?","pt":"Durante quanto tempo frequentou a escola?"},"q5_1_4":{"de":"1–4 Jahre","en":"1–4 years","es":"1–4 años","fr":"1 à 4 ans","uk":"1–4 роки","ru":"1–4 года","fa":"۱ تا ۴ سال","ar":"سنة إلى 4 سنوات","vi":"1–4 năm","pt":"1–4 anos"},"q5_5_10":{"de":"5–10 Jahre","en":"5–10 years","es":"5–10 años","fr":"5 à 10 ans","uk":"5–10 років","ru":"5–10 лет","fa":"۵ تا ۱۰ سال","ar":"5 إلى 10 سنوات","vi":"5–10 năm","pt":"5–10 anos"},"q5_11plus":{"de":"11 und mehr Jahre","en":"11 years or more","es":"11 años o más","fr":"11 ans ou plus","uk":"11 і більше років","ru":"11 лет и более","fa":"۱۱ سال یا بیشتر","ar":"11 سنة أو أكثر","vi":"11 năm trở lên","pt":"11 anos ou mais"},"q6":{"de":"Haben Sie einen Schulabschluss?","en":"Do you have a school-leaving qualification?","es":"¿Tiene un título de graduación escolar?","fr":"Avez-vous un diplôme de fin d'études ?","uk":"У вас є атестат про шкільну освіту?","ru":"У вас есть аттестат об окончании школы?","fa":"آیا مدرک پایان تحصیلات مدرسه‌ای دارید؟","ar":"هل لديك شهادة إتمام الدراسة؟","vi":"Bạn có bằng tốt nghiệp phổ thông không?","pt":"Tem um certificado de conclusão escolar?"},"q7":{"de":"Welchen Abschluss?","en":"Which qualification?","es":"¿Qué título?","fr":"Quel diplôme ?","uk":"Який атестат?","ru":"Какой аттестат?","fa":"چه مدرکی؟","ar":"أي شهادة؟","vi":"Bằng gì?","pt":"Qual certificado?"},"q7_haupt":{"de":"Hauptschulabschluss","en":"Lower secondary school certificate (Hauptschulabschluss)","es":"Certificado de escuela secundaria básica (Hauptschulabschluss)","fr":"Certificat de fin d'études secondaires courtes (Hauptschulabschluss)","uk":"Атестат основної школи (Hauptschulabschluss)","ru":"Аттестат основной школы (Hauptschulabschluss)","fa":"مدرک هاپت‌شوله (Hauptschulabschluss)","ar":"شهادة المدرسة الأساسية (Hauptschulabschluss)","vi":"Bằng tốt nghiệp trung học cơ sở (Hauptschulabschluss)","pt":"Certificado de escola secundária básica (Hauptschulabschluss)"},"q7_real":{"de":"Realschulabschluss (Mittlere Reife)","en":"Intermediate secondary school certificate (Realschulabschluss)","es":"Certificado de escuela secundaria media (Realschulabschluss)","fr":"Certificat de fin d'études secondaires (Realschulabschluss)","uk":"Атестат реальної школи (Realschulabschluss)","ru":"Аттестат реальной школы (Realschulabschluss)","fa":"مدرک رئال‌شوله (Realschulabschluss)","ar":"شهادة المدرسة المتوسطة (Realschulabschluss)","vi":"Bằng tốt nghiệp trung học (Realschulabschluss)","pt":"Certificado de escola secundária média (Realschulabschluss)"},"q7_abitur":{"de":"Fachhochschulreife/allgemeine Hochschulreife (Abitur)","en":"University of applied sciences entrance qualification / general higher education entrance qualification (Abitur)","es":"Acceso a universidad de ciencias aplicadas / bachillerato general (Abitur)","fr":"Diplôme d'accès aux études supérieures appliquées / baccalauréat général (Abitur)","uk":"Атестат про повну середню освіту / атестат зрілості (Abitur)","ru":"Аттестат о полном среднем образовании / аттестат зрелости (Abitur)","fa":"مدرک دیپلم دانشگاهی/دیپلم کامل (Abitur)","ar":"شهادة الثانوية العامة (Abitur)","vi":"Bằng tốt nghiệp phổ thông trung học (Abitur)","pt":"Acesso a universidade de ciências aplicadas / ensino secundário geral (Abitur)"},"q8":{"de":"Was haben Sie nach dem Schulabschluss gemacht?","en":"What did you do after finishing school?","es":"¿Qué hizo después de terminar la escuela?","fr":"Qu'avez-vous fait après l'école ?","uk":"Що ви робили після закінчення школи?","ru":"Что вы делали после окончания школы?","fa":"پس از پایان مدرسه چه کردید؟","ar":"ماذا فعلت بعد إنهاء المدرسة؟","vi":"Bạn đã làm gì sau khi học xong phổ thông?","pt":"O que fez depois de terminar a escola?"},"q8_ausbildung":{"de":"Ich habe eine Berufsausbildung gemacht.","en":"I completed vocational training.","es":"Realicé una formación profesional.","fr":"J'ai suivi une formation professionnelle.","uk":"Я здобув(-ла) професійну освіту.","ru":"Я получил(а) профессиональное образование.","fa":"یک دورهٔ آموزش حرفه‌ای گذرانده‌ام.","ar":"أكملت تدريبًا مهنيًا.","vi":"Tôi đã học nghề.","pt":"Fiz uma formação profissional."},"q8_hochschule":{"de":"Ich habe eine Hochschule/Universität besucht.","en":"I attended a college/university.","es":"Asistí a una universidad.","fr":"J'ai suivi des études supérieures/universitaires.","uk":"Я навчався (-лась) у виші/університеті.","ru":"Я учился(-лась) в вузе/университете.","fa":"به دانشگاه رفته‌ام.","ar":"التحقت بكلية/جامعة.","vi":"Tôi đã học đại học/cao đẳng.","pt":"Frequentei uma faculdade/universidade."},"q8_keine":{"de":"Ich habe keine Ausbildung gemacht und auch keine Hochschule/Universität besucht.","en":"I did not complete vocational training or attend college/university.","es":"No realicé formación profesional ni asistí a la universidad.","fr":"Je n'ai suivi ni formation professionnelle ni études supérieures.","uk":"Я не здобував(-ла) професійної освіти і не навчався (-лась) у виші.","ru":"Я не получал(а) профессионального образования и не учился(-лась) в вузе.","fa":"نه دورهٔ حرفه‌ای گذرانده‌ام و نه به دانشگاه رفته‌ام.","ar":"لم أكمل تدريبًا مهنيًا ولم ألتحق بجامعة.","vi":"Tôi không học nghề cũng không học đại học.","pt":"Não fiz formação profissional nem frequentei a universidade."},"q9":{"de":"Welchen Hochschulabschluss haben Sie?","en":"Which higher education degree do you hold?","es":"¿Qué título universitario tiene?","fr":"Quel diplôme universitaire avez-vous ?","uk":"Який у вас диплом про вищу освіту?","ru":"Какой у вас диплом о высшем образовании?","fa":"چه مدرک دانشگاهی دارید؟","ar":"ما شهادتك الجامعية؟","vi":"Bạn có bằng đại học nào?","pt":"Que grau académico tem?"},"q9_bachelor":{"de":"Bachelor","en":"Bachelor's degree","es":"Grado/Licenciatura","fr":"Licence","uk":"Бакалавр","ru":"Бакалавр","fa":"لیسانس","ar":"بكالوريوس","vi":"Cử nhân","pt":"Licenciatura"},"q9_master":{"de":"Master/Diplom","en":"Master's/Diplom degree","es":"Máster/Diplomado","fr":"Master/Diplôme","uk":"Магістр/Диплом","ru":"Магистр/Диплом","fa":"فوق‌لیسانس/دیپلم","ar":"ماجستير/دبلوم","vi":"Thạc sĩ/Diplom","pt":"Mestrado/Diploma"},"q9_promotion":{"de":"Promotion","en":"Doctorate","es":"Doctorado","fr":"Doctorat","uk":"Докторський ступінь","ru":"Докторская степень","fa":"دکتری","ar":"دكتوراه","vi":"Tiến sĩ","pt":"Doutoramento"},"q10":{"de":"Wie lange sind Sie schon in Deutschland?","en":"How long have you been in Germany?","es":"¿Cuánto tiempo lleva en Alemania?","fr":"Depuis combien de temps êtes-vous en Allemagne ?","uk":"Як довго ви вже в Німеччині?","ru":"Как долго вы уже в Германии?","fa":"چه مدت است در آلمان هستید؟","ar":"منذ متى وأنت في ألمانيا؟","vi":"Bạn đã ở Đức bao lâu rồi?","pt":"Há quanto tempo está na Alemanha?"},"q11":{"de":"Haben Sie in Deutschland schon gearbeitet?","en":"Have you already worked in Germany?","es":"¿Ya ha trabajado en Alemania?","fr":"Avez-vous déjà travaillé en Allemagne ?","uk":"Ви вже працювали в Німеччині?","ru":"Вы уже работали в Германии?","fa":"آیا قبلاً در آلمان کار کرده‌اید؟","ar":"هل عملت في ألمانيا من قبل؟","vi":"Bạn đã từng làm việc ở Đức chưa?","pt":"Já trabalhou na Alemanha?"},"q12":{"de":"Wenn ja, wie lange?","en":"If yes, for how long?","es":"Si es así, ¿cuánto tiempo?","fr":"Si oui, pendant combien de temps ?","uk":"Якщо так, як довго?","ru":"Если да, как долго?","fa":"اگر بله، چه مدت؟","ar":"إذا كانت الإجابة نعم، فلأي مدة؟","vi":"Nếu có, trong bao lâu?","pt":"Se sim, durante quanto tempo?"},"q13":{"de":"Arbeiten Sie aktuell in Deutschland?","en":"Are you currently working in Germany?","es":"¿Trabaja actualmente en Alemania?","fr":"Travaillez-vous actuellement en Allemagne ?","uk":"Ви зараз працюєте в Німеччині?","ru":"Вы сейчас работаете в Германии?","fa":"آیا در حال حاضر در آلمان کار می‌کنید؟","ar":"هل تعمل حاليًا في ألمانيا؟","vi":"Hiện bạn có đang làm việc ở Đức không?","pt":"Trabalha atualmente na Alemanha?"},"q14":{"de":"Wie viele Stunden arbeiten Sie pro Woche?","en":"How many hours per week do you work?","es":"¿Cuántas horas trabaja por semana?","fr":"Combien d'heures travaillez-vous par semaine ?","uk":"Скільки годин на тиждень ви працюєте?","ru":"Сколько часов в неделю вы работаете?","fa":"چند ساعت در هفته کار می‌کنید؟","ar":"كم ساعة تعمل أسبوعيًا؟","vi":"Bạn làm việc bao nhiêu giờ mỗi tuần?","pt":"Quantas horas trabalha por semana?"},"q14_lt20":{"de":"weniger als 20 Stunden pro Woche","en":"less than 20 hours per week","es":"menos de 20 horas por semana","fr":"moins de 20 heures par semaine","uk":"менше 20 годин на тиждень","ru":"менее 20 часов в неделю","fa":"کمتر از ۲۰ ساعت در هفته","ar":"أقل من 20 ساعة أسبوعيًا","vi":"dưới 20 giờ mỗi tuần","pt":"menos de 20 horas por semana"},"q14_20_40":{"de":"zwischen 20 und 40 Stunden pro Woche","en":"between 20 and 40 hours per week","es":"entre 20 y 40 horas por semana","fr":"entre 20 et 40 heures par semaine","uk":"від 20 до 40 годин на тиждень","ru":"от 20 до 40 часов в неделю","fa":"بین ۲۰ تا ۴۰ ساعت در هفته","ar":"بين 20 و40 ساعة أسبوعيًا","vi":"từ 20 đến 40 giờ mỗi tuần","pt":"entre 20 e 40 horas por semana"},"q14_variable":{"de":"unterschiedlich, meine Arbeitszeit ist flexibel","en":"it varies, my working hours are flexible","es":"varía, mi horario es flexible","fr":"cela varie, mes horaires sont flexibles","uk":"по-різному, мій графік гнучкий","ru":"по-разному, у меня гибкий график","fa":"متغیر است، ساعت کاری من انعطاف‌پذیر است","ar":"متغيرة، ساعات عملي مرنة","vi":"thay đổi, giờ làm của tôi linh hoạt","pt":"varia, o meu horário é flexível"},"q15":{"de":"Wann arbeiten Sie?","en":"When do you work?","es":"¿Cuándo trabaja?","fr":"Quand travaillez-vous ?","uk":"Коли ви працюєте?","ru":"Когда вы работаете?","fa":"چه زمانی کار می‌کنید؟","ar":"متى تعمل؟","vi":"Bạn làm việc vào lúc nào?","pt":"Quando trabalha?"},"q15_morning":{"de":"immer vormittags","en":"always in the morning","es":"siempre por la mañana","fr":"toujours le matin","uk":"завжди зранку","ru":"всегда утром","fa":"همیشه صبح‌ها","ar":"دائمًا في الصباح","vi":"luôn buổi sáng","pt":"sempre de manhã"},"q15_afternoon":{"de":"immer nachmittags","en":"always in the afternoon","es":"siempre por la tarde","fr":"toujours l'après-midi","uk":"завжди вдень","ru":"всегда днём","fa":"همیشه بعدازظهرها","ar":"دائمًا بعد الظهر","vi":"luôn buổi chiều","pt":"sempre à tarde"},"q15_evening":{"de":"immer abends / immer nachts","en":"always in the evening / always at night","es":"siempre por la noche","fr":"toujours le soir / toujours la nuit","uk":"завжди ввечері / завжди вночі","ru":"всегда вечером / всегда ночью","fa":"همیشه عصرها/شب‌ها","ar":"دائمًا مساءً / دائمًا ليلاً","vi":"luôn buổi tối / luôn ban đêm","pt":"sempre à noite"},"q15_weekend":{"de":"nur am Wochenende","en":"only on weekends","es":"solo los fines de semana","fr":"uniquement le week-end","uk":"лише у вихідні","ru":"только по выходным","fa":"فقط آخر هفته‌ها","ar":"فقط في عطلة نهاية الأسبوع","vi":"chỉ vào cuối tuần","pt":"apenas ao fim de semana"},"q15_shifts":{"de":"Ich habe wechselnde Schichten, meine Arbeitszeit ändert sich oft.","en":"I work rotating shifts, my hours change often.","es":"Tengo turnos rotativos, mi horario cambia a menudo.","fr":"J'ai des horaires en rotation, mes horaires changent souvent.","uk":"У мене змінний графік, мій робочий час часто змінюється.","ru":"У меня сменный график, рабочее время часто меняется.","fa":"شیفت‌های متغیر دارم، ساعت کاری‌ام مکرراً تغییر می‌کند.","ar":"لدي نوبات متغيرة، تتغير ساعات عملي كثيرًا.","vi":"Tôi làm ca luân phiên, giờ làm thay đổi thường xuyên.","pt":"Tenho turnos rotativos, o meu horário muda com frequência."},"q16":{"de":"Wie lange lernen Sie schon Deutsch?","en":"How long have you been learning German?","es":"¿Cuánto tiempo lleva aprendiendo alemán?","fr":"Depuis combien de temps apprenez-vous l'allemand ?","uk":"Як довго ви вже вивчаєте німецьку?","ru":"Как долго вы уже изучаете немецкий?","fa":"چه مدت است زبان آلمانی می‌آموزید؟","ar":"منذ متى وأنت تتعلم الألمانية؟","vi":"Bạn đã học tiếng Đức bao lâu rồi?","pt":"Há quanto tempo está a aprender alemão?"},"q17":{"de":"Wo bzw. wie haben Sie Deutsch gelernt?","en":"Where/how did you learn German?","es":"¿Dónde/cómo aprendió alemán?","fr":"Où/comment avez-vous appris l'allemand ?","uk":"Де/як ви вивчали німецьку?","ru":"Где/как вы изучали немецкий?","fa":"آلمانی را کجا/چگونه یاد گرفته‌اید؟","ar":"أين/كيف تعلمت الألمانية؟","vi":"Bạn đã học tiếng Đức ở đâu/như thế nào?","pt":"Onde/como aprendeu alemão?"},"q18":{"de":"Wie oft sprechen Sie Deutsch im Alltag?","en":"How often do you speak German in daily life?","es":"¿Con qué frecuencia habla alemán en su día a día?","fr":"À quelle fréquence parlez-vous allemand au quotidien ?","uk":"Як часто ви говорите німецькою в повсякденному житті?","ru":"Как часто вы говорите по-немецки в повседневной жизни?","fa":"روزمره چقدر آلمانی صحبت می‌کنید؟","ar":"كم مرة تتحدث الألمانية في حياتك اليومية؟","vi":"Bạn nói tiếng Đức hằng ngày thường xuyên thế nào?","pt":"Com que frequência fala alemão no dia a dia?"},"q19":{"de":"Wie oft lesen Sie etwas auf Deutsch?","en":"How often do you read something in German?","es":"¿Con qué frecuencia lee algo en alemán?","fr":"À quelle fréquence lisez-vous quelque chose en allemand ?","uk":"Як часто ви читаєте щось німецькою?","ru":"Как часто вы читаете что-то по-немецки?","fa":"چقدر چیزی به آلمانی می‌خوانید؟","ar":"كم مرة تقرأ شيئًا بالألمانية؟","vi":"Bạn đọc gì đó bằng tiếng Đức thường xuyên thế nào?","pt":"Com que frequência lê algo em alemão?"},"q20":{"de":"Haben Sie Englisch gelernt?","en":"Have you learned English?","es":"¿Ha aprendido inglés?","fr":"Avez-vous appris l'anglais ?","uk":"Ви вивчали англійську?","ru":"Вы изучали английский?","fa":"آیا انگلیسی یاد گرفته‌اید؟","ar":"هل تعلمت الإنجليزية؟","vi":"Bạn đã học tiếng Anh chưa?","pt":"Aprendeu inglês?"},"q21":{"de":"Wenn ja, wie lange?","en":"If yes, for how long?","es":"Si es así, ¿cuánto tiempo?","fr":"Si oui, pendant combien de temps ?","uk":"Якщо так, як довго?","ru":"Если да, как долго?","fa":"اگر بله، چه مدت؟","ar":"إذا كانت الإجابة نعم، فلأي مدة؟","vi":"Nếu có, trong bao lâu?","pt":"Se sim, durante quanto tempo?"},"q22":{"de":"Wo bzw. wie haben Sie Englisch gelernt?","en":"Where/how did you learn English?","es":"¿Dónde/cómo aprendió inglés?","fr":"Où/comment avez-vous appris l'anglais ?","uk":"Де/як ви вивчали англійську?","ru":"Где/как вы изучали английский?","fa":"انگلیسی را کجا/چگونه یاد گرفته‌اید؟","ar":"أين/كيف تعلمت الإنجليزية؟","vi":"Bạn đã học tiếng Anh ở đâu/như thế nào?","pt":"Onde/como aprendeu inglês?"},"q23":{"de":"Haben Sie eine andere Fremdsprache außer Deutsch und Englisch gelernt?","en":"Have you learned another foreign language besides German and English?","es":"¿Ha aprendido otro idioma extranjero además de alemán e inglés?","fr":"Avez-vous appris une autre langue étrangère que l'allemand et l'anglais ?","uk":"Ви вивчали ще якусь іноземну мову, крім німецької та англійської?","ru":"Вы изучали ещё какой-то иностранный язык, кроме немецкого и английского?","fa":"آیا زبان خارجی دیگری غیر از آلمانی و انگلیسی یاد گرفته‌اید؟","ar":"هل تعلمت لغة أجنبية أخرى غير الألمانية والإنجليزية؟","vi":"Bạn có học ngoại ngữ nào khác ngoài tiếng Đức và tiếng Anh không?","pt":"Aprendeu outro idioma estrangeiro além do alemão e do inglês?"},"q24":{"de":"Welche Fremdsprachen können Sie sprechen und/oder lesen/schreiben?","en":"Which foreign languages can you speak and/or read/write?","es":"¿Qué idiomas extranjeros puede hablar y/o leer/escribir?","fr":"Quelles langues étrangères pouvez-vous parler et/ou lire/écrire ?","uk":"Якими іноземними мовами ви можете розмовляти та/або читати/писати?","ru":"На каких иностранных языках вы можете говорить и/или читать/писать?","fa":"به چه زبان‌های خارجی می‌توانید صحبت کنید و/یا بخوانید/بنویسید؟","ar":"ما اللغات الأجنبية التي يمكنك التحدث بها و/أو قراءتها/كتابتها؟","vi":"Bạn có thể nói và/hoặc đọc/viết những ngoại ngữ nào?","pt":"Que idiomas estrangeiros consegue falar e/ou ler/escrever?"},"q24_note":{"de":"Wenn eine der Sprachen Ihre Muttersprache ist, müssen Sie hier für diese Sprache nicht antworten.","en":"If one of the languages is your native language, you don't need to answer for that language here.","es":"Si uno de los idiomas es su lengua materna, no es necesario responder para ese idioma aquí.","fr":"Si l'une des langues est votre langue maternelle, vous n'avez pas besoin d'y répondre ici.","uk":"Якщо одна з мов є вашою рідною, тут відповідати про неї не потрібно.","ru":"Если один из языков является вашим родным, здесь на него отвечать не нужно.","fa":"اگر یکی از زبان‌ها زبان مادری شماست، لازم نیست در اینجا برای آن پاسخ دهید.","ar":"إذا كانت إحدى اللغات هي لغتك الأم، فلا داعي للإجابة عنها هنا.","vi":"Nếu một trong các ngôn ngữ là tiếng mẹ đẻ của bạn, bạn không cần trả lời cho ngôn ngữ đó ở đây.","pt":"Se um dos idiomas for a sua língua materna, não precisa de responder aqui para esse idioma."},"q24_speak":{"de":"sprechen","en":"speak","es":"hablar","fr":"parler","uk":"розмовляю","ru":"говорю","fa":"صحبت‌کردن","ar":"التحدث","vi":"nói","pt":"falar"},"q24_readwrite":{"de":"lesen/schreiben","en":"read/write","es":"leer/escribir","fr":"lire/écrire","uk":"читаю/пишу","ru":"читаю/пишу","fa":"خواندن/نوشتن","ar":"القراءة/الكتابة","vi":"đọc/viết","pt":"ler/escrever"},"q25":{"de":"Wie oft lesen Sie etwas in Ihrer Muttersprache?","en":"How often do you read something in your native language?","es":"¿Con qué frecuencia lee algo en su idioma materno?","fr":"À quelle fréquence lisez-vous quelque chose dans votre langue maternelle ?","uk":"Як часто ви читаєте щось рідною мовою?","ru":"Как часто вы читаете что-то на родном языке?","fa":"چقدر به زبان مادری خود چیزی می‌خوانید؟","ar":"كم مرة تقرأ شيئًا بلغتك الأم؟","vi":"Bạn đọc gì đó bằng tiếng mẹ đẻ thường xuyên thế nào?","pt":"Com que frequência lê algo na sua língua materna?"},"q26":{"de":"Welche Aussage trifft auf Sie zu, wenn Sie lesen?","en":"Which statement applies to you when you read?","es":"¿Qué afirmación se ajusta a usted cuando lee?","fr":"Quelle affirmation vous correspond quand vous lisez ?","uk":"Яке твердження стосується вас, коли ви читаєте?","ru":"Какое утверждение относится к вам, когда вы читаете?","fa":"هنگام مطالعه کدام گزینه در مورد شما صدق می‌کند؟","ar":"أي عبارة تنطبق عليك عند القراءة؟","vi":"Câu nào đúng với bạn khi bạn đọc?","pt":"Qual afirmação se aplica a você ao ler?"},"q26_print":{"de":"Ich lese Bücher und Zeitungen/Zeitschriften lieber in gedruckter Form.","en":"I prefer to read books and newspapers/magazines in printed form.","es":"Prefiero leer libros y periódicos/revistas en formato impreso.","fr":"Je préfère lire les livres et journaux/magazines en version papier.","uk":"Я віддаю перевагу друкованим книгам і газетам/журналам.","ru":"Я предпочитаю читать книги и газеты/журналы в печатном виде.","fa":"ترجیح می‌دهم کتاب و روزنامه/مجله را به‌صورت چاپی بخوانم.","ar":"أفضل قراءة الكتب والصحف/المجلات المطبوعة.","vi":"Tôi thích đọc sách và báo/tạp chí bản in hơn.","pt":"Prefiro ler livros e jornais/revistas em formato impresso."},"q26_digital":{"de":"Ich lese Bücher und Zeitungen/Zeitschriften lieber in digitaler Form.","en":"I prefer to read books and newspapers/magazines digitally.","es":"Prefiero leer libros y periódicos/revistas en formato digital.","fr":"Je préfère lire les livres et journaux/magazines en version numérique.","uk":"Я віддаю перевагу цифровим книгам і газетам/журналам.","ru":"Я предпочитаю читать книги и газеты/журналы в цифровом виде.","fa":"ترجیح می‌دهم کتاب و روزنامه/مجله را به‌صورت دیجیتال بخوانم.","ar":"أفضل قراءة الكتب والصحف/المجلات الرقمية.","vi":"Tôi thích đọc sách và báo/tạp chí bản điện tử hơn.","pt":"Prefiro ler livros e jornais/revistas em formato digital."},"q26_both":{"de":"Ich lese sowohl digitale als auch gedruckte Medien.","en":"I read both digital and printed media.","es":"Leo tanto medios digitales como impresos.","fr":"Je lis à la fois des supports numériques et imprimés.","uk":"Я читаю і цифрові, і друковані медіа.","ru":"Я читаю и цифровые, и печатные материалы.","fa":"هم رسانه‌های دیجیتال و هم چاپی می‌خوانم.","ar":"أقرأ الوسائط الرقمية والمطبوعة على حد سواء.","vi":"Tôi đọc cả bản điện tử lẫn bản in.","pt":"Leio tanto suportes digitais como impressos."},"q27":{"de":"Wofür nutzen Sie Ihr Smartphone/Tablet/Laptop? (Mehrfachauswahl möglich)","en":"What do you use your smartphone/tablet/laptop for? (multiple answers possible)","es":"¿Para qué usa su smartphone/tableta/portátil? (se puede elegir varias opciones)","fr":"À quoi utilisez-vous votre smartphone/tablette/ordinateur portable ? (plusieurs réponses possibles)","uk":"Для чого ви використовуєте смартфон/планшет/ноутбук? (можна вибрати кілька варіантів)","ru":"Для чего вы используете смартфон/планшет/ноутбук? (можно выбрать несколько вариантов)","fa":"از گوشی هوشمند/تبلت/لپ‌تاپ خود برای چه کاری استفاده می‌کنید؟ (چند گزینه ممکن است)","ar":"فيمَ تستخدم هاتفك الذكي/جهازك اللوحي/حاسوبك المحمول؟ (يمكن اختيار أكثر من إجابة)","vi":"Bạn dùng điện thoại thông minh/máy tính bảng/laptop để làm gì? (có thể chọn nhiều mục)","pt":"Para que utiliza o seu smartphone/tablet/computador portátil? (várias respostas possíveis)"},"q27_call":{"de":"(Video-)Telefonieren","en":"(Video) calls","es":"Llamadas (de vídeo)","fr":"Appels (vidéo)","uk":"(Відео)дзвінки","ru":"(Видео)звонки","fa":"تماس (تصویری)","ar":"مكالمات (فيديو)","vi":"Gọi điện (video)","pt":"Chamadas (de vídeo)"},"q27_chat":{"de":"Kurznachrichten (z. B. per WhatsApp) schreiben","en":"Writing messages (e.g. WhatsApp)","es":"Escribir mensajes (p. ej. WhatsApp)","fr":"Écrire des messages (p. ex. WhatsApp)","uk":"Писати повідомлення (напр., WhatsApp)","ru":"Писать сообщения (напр., WhatsApp)","fa":"نوشتن پیام کوتاه (مثلاً واتس‌اپ)","ar":"كتابة رسائل قصيرة (مثل واتساب)","vi":"Nhắn tin (ví dụ WhatsApp)","pt":"Escrever mensagens (p. ex. WhatsApp)"},"q27_games":{"de":"Spielen","en":"Games","es":"Juegos","fr":"Jeux","uk":"Ігри","ru":"Игры","fa":"بازی","ar":"الألعاب","vi":"Chơi game","pt":"Jogos"},"q27_search":{"de":"nach Informationen suchen","en":"looking up information","es":"buscar información","fr":"rechercher des informations","uk":"шукати інформацію","ru":"искать информацию","fa":"جستجوی اطلاعات","ar":"البحث عن معلومات","vi":"tìm kiếm thông tin","pt":"procurar informações"},"q27_news":{"de":"Nachrichten lesen","en":"reading the news","es":"leer noticias","fr":"lire les actualités","uk":"читати новини","ru":"читать новости","fa":"خواندن اخبار","ar":"قراءة الأخبار","vi":"đọc tin tức","pt":"ler notícias"},"q27_streaming":{"de":"Fernsehen/Filme oder Serien streamen/Videos anschauen","en":"streaming TV/films or series / watching videos","es":"ver TV/películas o series en streaming / ver vídeos","fr":"regarder la télé/des films ou séries en streaming/des vidéos","uk":"дивитися ТБ/фільми чи серіали онлайн/відео","ru":"смотреть ТВ/фильмы или сериалы онлайн/видео","fa":"تماشای تلویزیون/فیلم یا سریال/ویدیو","ar":"بث التلفاز/الأفلام أو المسلسلات/مشاهدة الفيديوهات","vi":"xem TV/phim hoặc phim bộ/video trực tuyến","pt":"ver TV/filmes ou séries em streaming / ver vídeos"},"q27_course":{"de":"an einem (Sprach-)Kurs teilnehmen","en":"taking part in a (language) course","es":"participar en un curso (de idiomas)","fr":"suivre un cours (de langue)","uk":"брати участь у (мовному) курсі","ru":"участвовать в (языковом) курсе","fa":"شرکت در یک دورهٔ (زبان)","ar":"المشاركة في دورة (لغة)","vi":"tham gia khóa học (ngôn ngữ)","pt":"participar num curso (de idiomas)"},"q27_photos":{"de":"Fotos/Videos machen","en":"taking photos/videos","es":"hacer fotos/vídeos","fr":"prendre des photos/vidéos","uk":"робити фото/відео","ru":"делать фото/видео","fa":"عکس/فیلم گرفتن","ar":"التقاط صور/فيديوهات","vi":"chụp ảnh/quay video","pt":"tirar fotos/vídeos"},"q27_learning":{"de":"Lernen (z. B. mit einer Sprachlern-App)","en":"learning (e.g. with a language-learning app)","es":"aprender (p. ej. con una app de idiomas)","fr":"apprendre (p. ex. avec une appli de langue)","uk":"навчатися (напр., за допомогою застосунку для вивчення мов)","ru":"учиться (напр., с помощью приложения для изучения языка)","fa":"یادگیری (مثلاً با یک اپلیکیشن یادگیری زبان)","ar":"التعلم (مثل استخدام تطبيق لتعلم اللغة)","vi":"học tập (ví dụ bằng ứng dụng học ngôn ngữ)","pt":"aprender (p. ex. com uma aplicação de aprendizagem de idiomas)"},"q27_shopping":{"de":"Online-Shopping","en":"online shopping","es":"compras en línea","fr":"achats en ligne","uk":"онлайн-шопінг","ru":"онлайн-покупки","fa":"خرید آنلاین","ar":"التسوق عبر الإنترنت","vi":"mua sắm trực tuyến","pt":"compras online"},"q28":{"de":"Welche Aussage trifft auf Sie zu?","en":"Which statement applies to you?","es":"¿Qué afirmación se ajusta a usted?","fr":"Quelle affirmation vous correspond ?","uk":"Яке твердження стосується вас?","ru":"Какое утверждение относится к вам?","fa":"کدام گزینه در مورد شما صدق می‌کند؟","ar":"أي عبارة تنطبق عليك؟","vi":"Câu nào đúng với bạn?","pt":"Qual afirmação se aplica a você?"},"q28_confident":{"de":"Ich fühle mich sehr sicher im Umgang mit meinem Gerät und nutze es oft im Alltag.","en":"I feel very confident using my device and use it often in daily life.","es":"Me siento muy seguro/a usando mi dispositivo y lo uso a menudo.","fr":"Je me sens très à l'aise avec mon appareil et je l'utilise souvent au quotidien.","uk":"Я дуже впевнено користуюся своїм пристроєм і часто використовую його щодня.","ru":"Я очень уверенно пользуюсь своим устройством и часто использую его в повседневной жизни.","fa":"در استفاده از دستگاهم بسیار مطمئن هستم و آن را در زندگی روزمره زیاد به کار می‌برم.","ar":"أشعر بثقة كبيرة في استخدام جهازي وأستخدمه كثيرًا في حياتي اليومية.","vi":"Tôi rất tự tin khi sử dụng thiết bị của mình và dùng nó thường xuyên hằng ngày.","pt":"Sinto-me muito confiante a usar o meu dispositivo e uso-o frequentemente no dia a dia."},"q28_help":{"de":"Ich habe zwar ein Gerät, aber ich brauche oft Hilfe bei der Nutzung.","en":"I have a device, but I often need help using it.","es":"Tengo un dispositivo, pero a menudo necesito ayuda para usarlo.","fr":"J'ai un appareil, mais j'ai souvent besoin d'aide pour l'utiliser.","uk":"У мене є пристрій, але мені часто потрібна допомога в користуванні ним.","ru":"У меня есть устройство, но мне часто нужна помощь в его использовании.","fa":"دستگاه دارم، اما اغلب برای استفاده از آن به کمک نیاز دارم.","ar":"لدي جهاز، لكنني غالبًا ما أحتاج إلى مساعدة في استخدامه.","vi":"Tôi có thiết bị, nhưng thường cần giúp đỡ khi sử dụng.","pt":"Tenho um dispositivo, mas preciso muitas vezes de ajuda para o usar."},"q28_none":{"de":"Ich nutze kein Smartphone/Tablet/Laptop.","en":"I don't use a smartphone/tablet/laptop.","es":"No uso smartphone/tableta/portátil.","fr":"Je n'utilise pas de smartphone/tablette/ordinateur portable.","uk":"Я не користуюся смартфоном/планшетом/ноутбуком.","ru":"Я не пользуюсь смартфоном/планшетом/ноутбуком.","fa":"از گوشی هوشمند/تبلت/لپ‌تاپ استفاده نمی‌کنم.","ar":"لا أستخدم هاتفًا ذكيًا/جهازًا لوحيًا/حاسوبًا محمولًا.","vi":"Tôi không dùng điện thoại thông minh/máy tính bảng/laptop.","pt":"Não uso smartphone/tablet/computador portátil."},"q29":{"de":"Welche Aussage trifft auf Sie zu (virtuelles Klassenzimmer)?","en":"Which statement applies to you (virtual classroom)?","es":"¿Qué afirmación se ajusta a usted (aula virtual)?","fr":"Quelle affirmation vous correspond (classe virtuelle) ?","uk":"Яке твердження стосується вас (віртуальний клас)?","ru":"Какое утверждение относится к вам (виртуальный класс)?","fa":"کدام گزینه در مورد شما صدق می‌کند (کلاس مجازی)؟","ar":"أي عبارة تنطبق عليك (الفصل الافتراضي)؟","vi":"Câu nào đúng với bạn (lớp học ảo)?","pt":"Qual afirmação se aplica a você (sala de aula virtual)?"},"q29_liked":{"de":"Ich habe schon einen Kurs im virtuellen Klassenzimmer besucht und mir hat es sehr gut gefallen.","en":"I have already attended a course in a virtual classroom and liked it a lot.","es":"Ya asistí a un curso en aula virtual y me gustó mucho.","fr":"J'ai déjà suivi un cours en classe virtuelle et j'ai beaucoup aimé.","uk":"Я вже відвідував(-ла) курс у віртуальному класі, і мені дуже сподобалося.","ru":"Я уже посещал(а) курс в виртуальном классе, и мне очень понравилось.","fa":"قبلاً در یک دورهٔ کلاس مجازی شرکت کرده‌ام و خیلی خوشم آمد.","ar":"لقد حضرت دورة في فصل افتراضي وأعجبتني كثيرًا.","vi":"Tôi đã tham gia một khóa học lớp ảo và rất thích.","pt":"Já frequentei um curso numa sala de aula virtual e gostei muito."},"q29_prefer_presence":{"de":"Ich habe schon einen Kurs im virtuellen Klassenzimmer besucht, aber ich bevorzuge Präsenzunterricht.","en":"I have already attended a virtual classroom course, but I prefer in-person classes.","es":"Ya asistí a un curso en aula virtual, pero prefiero las clases presenciales.","fr":"J'ai déjà suivi un cours en classe virtuelle, mais je préfère les cours en présentiel.","uk":"Я вже відвідував(-ла) курс у віртуальному класі, але надаю перевагу очному навчанню.","ru":"Я уже посещал(а) курс в виртуальном классе, но предпочитаю очные занятия.","fa":"قبلاً در یک کلاس مجازی شرکت کرده‌ام، اما آموزش حضوری را ترجیح می‌دهم.","ar":"لقد حضرت دورة في فصل افتراضي، لكنني أفضل الحضور الشخصي.","vi":"Tôi đã tham gia lớp học ảo, nhưng tôi thích học trực tiếp hơn.","pt":"Já frequentei um curso numa sala de aula virtual, mas prefiro aulas presenciais."},"q29_want_to":{"de":"Ich habe noch keinen Kurs im virtuellen Klassenzimmer besucht, aber ich möchte es.","en":"I have not yet attended a virtual classroom course, but I would like to.","es":"Todavía no he asistido a un curso en aula virtual, pero me gustaría.","fr":"Je n'ai pas encore suivi de cours en classe virtuelle, mais j'aimerais essayer.","uk":"Я ще не відвідував(-ла) курс у віртуальному класі, але хотів(-ла) би.","ru":"Я ещё не посещал(а) курс в виртуальном классе, но хотел(а) бы.","fa":"هنوز در کلاس مجازی شرکت نکرده‌ام، اما دوست دارم.","ar":"لم أحضر دورة في فصل افتراضي بعد، لكنني أرغب في ذلك.","vi":"Tôi chưa tham gia lớp học ảo, nhưng tôi muốn thử.","pt":"Ainda não frequentei um curso numa sala de aula virtual, mas gostaria."},"q29_dont_want":{"de":"Ich habe noch keinen Kurs im virtuellen Klassenzimmer besucht und möchte es auch in Zukunft nicht tun.","en":"I have not attended a virtual classroom course and do not want to in future either.","es":"No he asistido a un curso en aula virtual y tampoco quiero hacerlo en el futuro.","fr":"Je n'ai pas suivi de cours en classe virtuelle et je ne le souhaite pas non plus à l'avenir.","uk":"Я не відвідував(-ла) курс у віртуальному класі й не хочу цього робити надалі.","ru":"Я не посещал(а) курс в виртуальном классе и не хочу этого делать в будущем.","fa":"هنوز در کلاس مجازی شرکت نکرده‌ام و در آینده هم نمی‌خواهم.","ar":"لم أحضر دورة في فصل افتراضي ولا أرغب في ذلك مستقبلاً أيضًا.","vi":"Tôi chưa tham gia lớp học ảo và cũng không muốn trong tương lai.","pt":"Ainda não frequentei um curso numa sala de aula virtual e também não pretendo fazê-lo no futuro."},"lang_fr":{"de":"Französisch","en":"French","es":"Francés","fr":"Français","uk":"Французька","ru":"Французский","fa":"فرانسوی","ar":"الفرنسية","vi":"Tiếng Pháp","pt":"Francês"},"lang_it":{"de":"Italienisch","en":"Italian","es":"Italiano","fr":"Italien","uk":"Італійська","ru":"Итальянский","fa":"ایتالیایی","ar":"الإيطالية","vi":"Tiếng Ý","pt":"Italiano"},"lang_es":{"de":"Spanisch","en":"Spanish","es":"Español","fr":"Espagnol","uk":"Іспанська","ru":"Испанский","fa":"اسپانیایی","ar":"الإسبانية","vi":"Tiếng Tây Ban Nha","pt":"Espanhol"},"lang_pt":{"de":"Portugiesisch","en":"Portuguese","es":"Portugués","fr":"Portugais","uk":"Португальська","ru":"Португальский","fa":"پرتغالی","ar":"البرتغالية","vi":"Tiếng Bồ Đào Nha","pt":"Português"},"lang_tr":{"de":"Türkisch","en":"Turkish","es":"Turco","fr":"Turc","uk":"Турецька","ru":"Турецкий","fa":"ترکی","ar":"التركية","vi":"Tiếng Thổ Nhĩ Kỳ","pt":"Turco"},"lang_ro":{"de":"Rumänisch","en":"Romanian","es":"Rumano","fr":"Roumain","uk":"Румунська","ru":"Румынский","fa":"رومانیایی","ar":"الرومانية","vi":"Tiếng Romania","pt":"Romeno"},"lang_pl":{"de":"Polnisch","en":"Polish","es":"Polaco","fr":"Polonais","uk":"Польська","ru":"Польский","fa":"لهستانی","ar":"البولندية","vi":"Tiếng Ba Lan","pt":"Polaco"},"lang_ar":{"de":"Arabisch","en":"Arabic","es":"Árabe","fr":"Arabe","uk":"Арабська","ru":"Арабский","fa":"عربی","ar":"العربية","vi":"Tiếng Ả Rập","pt":"Árabe"},"lang_ru":{"de":"Russisch","en":"Russian","es":"Ruso","fr":"Russe","uk":"Російська","ru":"Русский","fa":"روسی","ar":"الروسية","vi":"Tiếng Nga","pt":"Russo"},"lang_el":{"de":"Griechisch","en":"Greek","es":"Griego","fr":"Grec","uk":"Грецька","ru":"Греческий","fa":"یونانی","ar":"اليونانية","vi":"Tiếng Hy Lạp","pt":"Grego"},"lang_bg":{"de":"Bulgarisch","en":"Bulgarian","es":"Búlgaro","fr":"Bulgare","uk":"Болгарська","ru":"Болгарский","fa":"بلغاری","ar":"البلغارية","vi":"Tiếng Bulgaria","pt":"Búlgaro"}}}</script>
+<script>(function(){
+"use strict";
+
+/* ---------------------------------------------------------------------
+   i18n
+--------------------------------------------------------------------- */
+var I18N = JSON.parse(document.getElementById('i18n-data').textContent);
+var LANGS = I18N.langs;
+var LANG_NAMES = I18N.langNames;
+var RTL = I18N.rtl;
+var STRINGS = I18N.strings;
+
+var NATIVE_LABELS = {
+  de: "Deutsch", en: "English", es: "Español", fr: "Français",
+  uk: "Українська", ru: "Русский", fa: "فارسی", ar: "العربية", vi: "Tiếng Việt",
+  pt: "Português"
+};
+
+var state = {
+  lang: 'de',
+  step: 0,
+  answers: {},
+  submitted: false,
+  screen: 'lang'
+};
+
+function t(key, vars, langOverride){
+  var lang = langOverride || state.lang;
+  var entry = STRINGS[key];
+  if(!entry) return key;
+  var text = entry[lang] || entry.de || key;
+  if(vars){
+    Object.keys(vars).forEach(function(k){
+      text = text.replace('{'+k+'}', vars[k]);
+    });
+  }
+  return text;
+}
+
+function isRTL(lang){ return RTL.indexOf(lang) !== -1; }
+
+function applyDir(lang){
+  document.documentElement.setAttribute('lang', lang);
+  document.documentElement.setAttribute('dir', isRTL(lang) ? 'rtl' : 'ltr');
+}
+
+/* ---------------------------------------------------------------------
+   Form schema (structure is language-independent; only label keys)
+--------------------------------------------------------------------- */
+var YESNO = [ {value:'ja', labelKey:'c_yes'}, {value:'nein', labelKey:'c_no'} ];
+var DUR4 = [
+  {value:'lt1', labelKey:'c_dur_lt1'}, {value:'1_2', labelKey:'c_dur_1_2'},
+  {value:'3_5', labelKey:'c_dur_3_5'}, {value:'gt5', labelKey:'c_dur_gt5'}
+];
+var DUR5 = [ {value:'none', labelKey:'c_dur_none'} ].concat(DUR4);
+var FREQ5 = [
+  {value:'daily', labelKey:'c_freq_daily'}, {value:'weekly_several', labelKey:'c_freq_several_week'},
+  {value:'weekly_once', labelKey:'c_freq_once_week'}, {value:'rarely', labelKey:'c_freq_rarely'},
+  {value:'never', labelKey:'c_freq_never'}
+];
+var LEARN_METHOD = [
+  {value:'school', labelKey:'c_learn_school'}, {value:'course', labelKey:'c_learn_course'},
+  {value:'family', labelKey:'c_learn_family'}, {value:'self', labelKey:'c_learn_self'}
+];
+var COMMON_LANGS = ['fr','it','es','pt','tr','ro','pl','ar','ru','el','bg'];
+var COMMON_LANG_KEYS = { fr:'lang_fr', it:'lang_it', es:'lang_es', pt:'lang_pt', tr:'lang_tr',
+  ro:'lang_ro', pl:'lang_pl', ar:'lang_ar', ru:'lang_ru', el:'lang_el', bg:'lang_bg' };
+
+function eq(id, val){ return function(a){ return a[id] === val; }; }
+function neq(id, val){ return function(a){ return a[id] !== val; }; }
+
+var STEPS = [
+  { key:'personal', sectionKey:'sec_personal', part:'form_part_registration', fields:[
+    { id:'gender', type:'radio', labelKey:'f_geschlecht', options:[
+        {value:'m', labelKey:'f_geschlecht_m'}, {value:'w', labelKey:'f_geschlecht_w'}, {value:'d', labelKey:'f_geschlecht_d'} ] },
+    { id:'familienname', type:'text', labelKey:'f_familienname', required:true },
+    { id:'vorname', type:'text', labelKey:'f_vorname', required:true },
+    { id:'geburtsdatum', type:'date', labelKey:'f_geburtsdatum', required:true },
+    { id:'muttersprache', type:'text', labelKey:'f_muttersprache' },
+    { id:'geburtsort', type:'text', labelKey:'f_geburtsort' },
+    { id:'geburtsland', type:'text', labelKey:'f_geburtsland' },
+    { id:'herkunftsland', type:'text', labelKey:'f_herkunftsland' },
+    { id:'aufenthaltsstatus', type:'text', labelKey:'f_aufenthaltsstatus' },
+    { id:'strasse', type:'text', labelKey:'f_strasse' },
+    { id:'plzOrt', type:'text', labelKey:'f_plz_ort' },
+    { id:'telefon', type:'tel', labelKey:'f_telefon' },
+    { id:'email', type:'email', labelKey:'f_email' },
+    { id:'beruf', type:'text', labelKey:'f_beruf' }
+  ]},
+  { key:'course_history', sectionKey:'sec_course_history', part:'form_part_registration', fields:[
+    { id:'kursBesucht', type:'radio', labelKey:'f_kurs_besucht_q', options: YESNO },
+    { id:'kursArt', type:'checkboxGroup', labelKey:'f_kurs_art_frage', showIf:eq('kursBesucht','ja'), options:[
+        {value:'integration', labelKey:'f_kurs_integration'}, {value:'frauen', labelKey:'f_kurs_frauen'},
+        {value:'alpha', labelKey:'f_kurs_alpha'}, {value:'jugend', labelKey:'f_kurs_jugend'},
+        {value:'sonstiges', labelKey:'f_kurs_sonstiges', otherText:'kursArtSonstigesText'} ] },
+    { id:'pruefung', type:'radio', labelKey:'f_pruefung_q', options: YESNO },
+    { id:'pruefungNiveau', type:'radio', labelKey:'f_pruefung_niveau_q', showIf:eq('pruefung','ja'), options:[
+        {value:'a1', labelKey:null, literal:'A1'}, {value:'a2', labelKey:null, literal:'A2'},
+        {value:'b1', labelKey:null, literal:'B1'}, {value:'b2', labelKey:null, literal:'B2'},
+        {value:'sonstige', labelKey:'f_pruefung_sonstige', otherText:'pruefungNiveauSonstigeText'} ] }
+  ]},
+  { key:'person', sectionKey:'sec_person', part:'form_part_prognosebogen', fields:[
+    { id:'alter', type:'number', labelKey:'q1' },
+    { id:'kinder', type:'radio', labelKey:'q2', options: YESNO },
+    { id:'kinderAnzahl', type:'number', labelKey:'q3_anzahl', showIf:eq('kinder','ja') },
+    { id:'kinderAlter', type:'text', labelKey:'q3_alter', showIf:eq('kinder','ja') },
+    { id:'kinderBetreuung', type:'radio', labelKey:'q4', showIf:eq('kinder','ja'), options:[
+        {value:'home', labelKey:'q4_home'}, {value:'kita', labelKey:'q4_kita'}, {value:'none', labelKey:'q4_none'} ] }
+  ]},
+  { key:'bildung', sectionKey:'sec_bildung', part:'form_part_prognosebogen', fields:[
+    { id:'schuljahre', type:'radio', labelKey:'q5', options:[
+        {value:'1_4', labelKey:'q5_1_4'}, {value:'5_10', labelKey:'q5_5_10'}, {value:'11plus', labelKey:'q5_11plus'} ] },
+    { id:'schulabschluss', type:'radio', labelKey:'q6', options: YESNO },
+    { id:'abschlussArt', type:'radio', labelKey:'q7', showIf:eq('schulabschluss','ja'), options:[
+        {value:'haupt', labelKey:'q7_haupt'}, {value:'real', labelKey:'q7_real'}, {value:'abitur', labelKey:'q7_abitur'} ] },
+    { id:'nachSchule', type:'radio', labelKey:'q8', showIf:eq('schulabschluss','ja'), options:[
+        {value:'ausbildung', labelKey:'q8_ausbildung'}, {value:'hochschule', labelKey:'q8_hochschule'}, {value:'keine', labelKey:'q8_keine'} ] },
+    { id:'hochschulabschluss', type:'radio', labelKey:'q9', showIf:eq('nachSchule','hochschule'), options:[
+        {value:'bachelor', labelKey:'q9_bachelor'}, {value:'master', labelKey:'q9_master'}, {value:'promotion', labelKey:'q9_promotion'} ] }
+  ]},
+  { key:'leben', sectionKey:'sec_leben', part:'form_part_prognosebogen', fields:[
+    { id:'zeitInDE', type:'radio', labelKey:'q10', options: DUR4 },
+    { id:'schonGearbeitet', type:'radio', labelKey:'q11', options: YESNO },
+    { id:'wieLangeGearbeitet', type:'radio', labelKey:'q12', showIf:eq('schonGearbeitet','ja'), options: DUR4 },
+    { id:'aktuellArbeiten', type:'radio', labelKey:'q13', options: YESNO },
+    { id:'stundenProWoche', type:'radio', labelKey:'q14', showIf:eq('aktuellArbeiten','ja'), options:[
+        {value:'lt20', labelKey:'q14_lt20'}, {value:'20_40', labelKey:'q14_20_40'}, {value:'variable', labelKey:'q14_variable'} ] },
+    { id:'wannArbeiten', type:'radio', labelKey:'q15', showIf:eq('aktuellArbeiten','ja'), options:[
+        {value:'morning', labelKey:'q15_morning'}, {value:'afternoon', labelKey:'q15_afternoon'},
+        {value:'evening', labelKey:'q15_evening'}, {value:'weekend', labelKey:'q15_weekend'},
+        {value:'shifts', labelKey:'q15_shifts'} ] }
+  ]},
+  { key:'deutsch', sectionKey:'sec_deutsch', part:'form_part_prognosebogen', fields:[
+    { id:'deutschDauer', type:'radio', labelKey:'q16', options: DUR5 },
+    { id:'deutschWo', type:'checkboxGroup', labelKey:'q17', showIf:neq('deutschDauer','none'), options: LEARN_METHOD },
+    { id:'deutschSprechen', type:'radio', labelKey:'q18', showIf:neq('deutschDauer','none'), options: FREQ5 },
+    { id:'deutschLesen', type:'radio', labelKey:'q19', showIf:neq('deutschDauer','none'), options: FREQ5 }
+  ]},
+  { key:'fremdsprachen', sectionKey:'sec_fremdsprachen', part:'form_part_prognosebogen', fields:[
+    { id:'englischGelernt', type:'radio', labelKey:'q20', options: YESNO },
+    { id:'englischDauer', type:'radio', labelKey:'q21', showIf:eq('englischGelernt','ja'), options: DUR4 },
+    { id:'englischWo', type:'checkboxGroup', labelKey:'q22', showIf:eq('englischGelernt','ja'), options: LEARN_METHOD },
+    { id:'andereSprache', type:'radio', labelKey:'q23', options: YESNO },
+    { id:'fremdsprachenListe', type:'langList', labelKey:'q24', showIf:eq('andereSprache','ja') }
+  ]},
+  { key:'medien', sectionKey:'sec_medien', part:'form_part_prognosebogen', fields:[
+    { id:'mutterspracheLesen', type:'radio', labelKey:'q25', options: FREQ5 },
+    { id:'lesevorliebe', type:'radio', labelKey:'q26', options:[
+        {value:'print', labelKey:'q26_print'}, {value:'digital', labelKey:'q26_digital'}, {value:'both', labelKey:'q26_both'} ] },
+    { id:'geraeteNutzung', type:'checkboxGroup', labelKey:'q27', options:[
+        {value:'call', labelKey:'q27_call'}, {value:'chat', labelKey:'q27_chat'}, {value:'games', labelKey:'q27_games'},
+        {value:'search', labelKey:'q27_search'}, {value:'news', labelKey:'q27_news'}, {value:'streaming', labelKey:'q27_streaming'},
+        {value:'course', labelKey:'q27_course'}, {value:'photos', labelKey:'q27_photos'}, {value:'learning', labelKey:'q27_learning'},
+        {value:'shopping', labelKey:'q27_shopping'} ] },
+    { id:'geraeteKomfort', type:'radio', labelKey:'q28', options:[
+        {value:'confident', labelKey:'q28_confident'}, {value:'help', labelKey:'q28_help'}, {value:'none', labelKey:'q28_none'} ] },
+    { id:'virtualClassroom', type:'radio', labelKey:'q29', options:[
+        {value:'liked', labelKey:'q29_liked'}, {value:'prefer_presence', labelKey:'q29_prefer_presence'},
+        {value:'want_to', labelKey:'q29_want_to'}, {value:'dont_want', labelKey:'q29_dont_want'} ] }
+  ]},
+  { key:'summary', sectionKey:'sec_summary', part:null, fields:[
+    { id:'bemerkungen', type:'textarea', labelKey:'f_bemerkungen_label' }
+  ]}
+];
+
+function fieldVisible(field, answers){
+  if(!field.showIf) return true;
+  return field.showIf(answers);
+}
+
+/* ---------------------------------------------------------------------
+   Rendering helpers
+--------------------------------------------------------------------- */
+function el(tag, attrs, children){
+  var e = document.createElement(tag);
+  attrs = attrs || {};
+  Object.keys(attrs).forEach(function(k){
+    if(k === 'text'){ e.textContent = attrs[k]; }
+    else if(k === 'html'){ e.innerHTML = attrs[k]; }
+    else if(k.indexOf('on') === 0 && typeof attrs[k] === 'function'){ e.addEventListener(k.slice(2), attrs[k]); }
+    else { e.setAttribute(k, attrs[k]); }
+  });
+  (children||[]).forEach(function(c){ if(c) e.appendChild(c); });
+  return e;
+}
+
+function labelText(opt){
+  if(opt.literal) return opt.literal;
+  return t(opt.labelKey);
+}
+
+function renderField(field, answers, onChange){
+  var wrap = el('div', {class:'field', id:'field-'+field.id});
+  var lbl = el('label', {class:'field-label'});
+  lbl.appendChild(document.createTextNode(t(field.labelKey)));
+  if(field.required){ lbl.appendChild(el('span',{class:'req-mark', text:'*'})); }
+  wrap.appendChild(lbl);
+
+  if(field.type === 'text' || field.type === 'date' || field.type === 'email' || field.type === 'tel' || field.type === 'number'){
+    var input = el('input', {type: field.type, value: answers[field.id]||''});
+    input.addEventListener('input', function(){ onChange(field.id, input.value); });
+    wrap.appendChild(input);
+  }
+  else if(field.type === 'textarea'){
+    var ta = el('textarea', {});
+    ta.value = answers[field.id]||'';
+    ta.addEventListener('input', function(){ onChange(field.id, ta.value); });
+    wrap.appendChild(ta);
+  }
+  else if(field.type === 'radio'){
+    var grid = el('div', {class:'choice-grid'});
+    field.options.forEach(function(opt){
+      var name = 'radio-'+field.id;
+      var id = name+'-'+opt.value;
+      var checked = answers[field.id] === opt.value;
+      var input = el('input', {type:'radio', name:name, id:id});
+      input.checked = checked;
+      input.addEventListener('change', function(){ onChange(field.id, opt.value); });
+      var l = el('label', {for:id, text: labelText(opt)});
+      var choice = el('div', {class:'choice'}, [input, l]);
+      grid.appendChild(choice);
+    });
+    wrap.appendChild(grid);
+    if(field.options.some(function(o){ return o.otherText; })){
+      var activeOpt = field.options.filter(function(o){ return o.otherText; })[0];
+      if(answers[field.id] === activeOpt.value){
+        var otherInput = el('input', {type:'text', placeholder: labelText(activeOpt)});
+        otherInput.value = answers[activeOpt.otherText] || '';
+        otherInput.style.marginTop = '10px';
+        otherInput.addEventListener('input', function(){ onChange(activeOpt.otherText, otherInput.value); });
+        wrap.appendChild(otherInput);
+      }
+    }
+  }
+  else if(field.type === 'checkboxGroup'){
+    var grid2 = el('div', {class:'choice-grid'});
+    var current = answers[field.id] || [];
+    field.options.forEach(function(opt){
+      var name = 'cb-'+field.id+'-'+opt.value;
+      var checked = current.indexOf(opt.value) !== -1;
+      var input = el('input', {type:'checkbox', id:name});
+      input.checked = checked;
+      input.addEventListener('change', function(){
+        var arr = (answers[field.id]||[]).slice();
+        if(input.checked){ if(arr.indexOf(opt.value)===-1) arr.push(opt.value); }
+        else { arr = arr.filter(function(v){ return v!==opt.value; }); }
+        onChange(field.id, arr);
+      });
+      var l = el('label', {for:name, text: labelText(opt)});
+      grid2.appendChild(el('div', {class:'choice'}, [input, l]));
+    });
+    wrap.appendChild(grid2);
+    var otherOpt = field.options.filter(function(o){ return o.otherText; })[0];
+    if(otherOpt && current.indexOf(otherOpt.value) !== -1){
+      var oi = el('input', {type:'text', placeholder: labelText(otherOpt)});
+      oi.value = answers[otherOpt.otherText] || '';
+      oi.style.marginTop = '10px';
+      oi.addEventListener('input', function(){ onChange(otherOpt.otherText, oi.value); });
+      wrap.appendChild(oi);
+    }
+  }
+  else if(field.type === 'langList'){
+    wrap.appendChild(renderLangList(field, answers, onChange));
+  }
+
+  if(field.required){
+    wrap.appendChild(el('div', {class:'error-text', text: t('required_hint')}));
+  }
+  return wrap;
+}
+
+function renderLangList(field, answers, onChange){
+  var box = el('div', {});
+  box.appendChild(el('p', {class:'field-hint', text: t('q24_note')}));
+
+  var common = answers.commonLangs || {}; // { fr: {speak:bool, read:bool}, ... }
+  var commonWrap = el('div', {class:'subfield-group'});
+  COMMON_LANGS.forEach(function(code){
+    var row = el('div', {style:'display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #eef1f6;'});
+    row.appendChild(el('div', {style:'flex:1;min-width:110px;font-weight:600;', text: t(COMMON_LANG_KEYS[code])}));
+    ['speak','read'].forEach(function(kind){
+      var cid = 'lang-'+code+'-'+kind;
+      var val = (common[code]||{})[kind] || false;
+      var cb = el('input', {type:'checkbox', id:cid});
+      cb.checked = val;
+      cb.addEventListener('change', function(){
+        var c2 = JSON.parse(JSON.stringify(answers.commonLangs||{}));
+        c2[code] = c2[code] || {};
+        c2[code][kind] = cb.checked;
+        onChange('commonLangs', c2);
+      });
+      var lb = el('label', {for:cid, style:'display:flex;align-items:center;gap:5px;font-size:13.5px;cursor:pointer;'});
+      lb.appendChild(cb); lb.appendChild(document.createTextNode(' ' + t(kind==='speak' ? 'q24_speak' : 'q24_readwrite')));
+      row.appendChild(lb);
+    });
+    commonWrap.appendChild(row);
+  });
+  box.appendChild(commonWrap);
+
+  var customList = answers.customLangs || [];
+  var customWrap = el('div', {style:'margin-top:12px;'});
+  customList.forEach(function(entry, idx){
+    var row = el('div', {style:'display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #eef1f6;'});
+    var nameInput = el('input', {type:'text', placeholder: t('language_name_placeholder'), style:'flex:1;min-width:140px;'});
+    nameInput.value = entry.name || '';
+    nameInput.addEventListener('input', function(){
+      var arr = answers.customLangs.slice(); arr[idx] = Object.assign({}, arr[idx], {name: nameInput.value});
+      onChange('customLangs', arr);
+    });
+    row.appendChild(nameInput);
+    ['speak','read'].forEach(function(kind){
+      var cb = el('input', {type:'checkbox'});
+      cb.checked = !!entry[kind];
+      cb.addEventListener('change', function(){
+        var arr = answers.customLangs.slice(); var o = Object.assign({}, arr[idx]); o[kind] = cb.checked; arr[idx] = o;
+        onChange('customLangs', arr);
+      });
+      var lb = el('label', {style:'display:flex;align-items:center;gap:5px;font-size:13.5px;cursor:pointer;'});
+      lb.appendChild(cb); lb.appendChild(document.createTextNode(' ' + t(kind==='speak' ? 'q24_speak' : 'q24_readwrite')));
+      row.appendChild(lb);
+    });
+    var rm = el('button', {type:'button', class:'btn btn-ghost', style:'padding:6px 12px;font-size:12.5px;', text: t('remove_button')});
+    rm.addEventListener('click', function(){
+      var arr = answers.customLangs.slice(); arr.splice(idx,1); onChange('customLangs', arr);
+    });
+    row.appendChild(rm);
+    customWrap.appendChild(row);
+  });
+  box.appendChild(customWrap);
+
+  var addBtn = el('button', {type:'button', class:'btn btn-ghost', style:'margin-top:10px;', text: t('add_language_button')});
+  addBtn.addEventListener('click', function(){
+    var arr = (answers.customLangs||[]).slice();
+    arr.push({name:'', speak:false, read:false});
+    onChange('customLangs', arr);
+  });
+  box.appendChild(addBtn);
+
+  return box;
+}
+
+/* ---------------------------------------------------------------------
+   Screens
+--------------------------------------------------------------------- */
+var screenLang = document.getElementById('screen-lang');
+var screenForm = document.getElementById('screen-form');
+var screenSuccess = document.getElementById('screen-success');
+var screenView = document.getElementById('screen-view');
+
+function showOnly(idToShow){
+  ['screen-lang','screen-form','screen-success','screen-view'].forEach(function(id){
+    document.getElementById(id).classList.toggle('hidden', id !== idToShow);
+  });
+}
+
+function refreshChrome(){
+  document.getElementById('orgNameEl').textContent = t('org_name');
+  document.getElementById('appTitleEl').textContent = t('app_title');
+  document.getElementById('footerNote').textContent = t('footer_note');
+  document.title = t('app_title') + ' · ' + t('org_name');
+  applyDir(state.lang);
+}
+
+function buildLangSwitcher(){
+  var sel = document.getElementById('langSwitcher');
+  sel.innerHTML = '';
+  LANGS.forEach(function(code){
+    var o = el('option', {value: code, text: NATIVE_LABELS[code] + ' (' + code.toUpperCase() + ')'});
+    if(code === state.lang) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', function(){
+    state.lang = sel.value;
+    renderCurrent();
+  });
+}
+
+function renderLangScreen(){
+  screenLang.innerHTML = '';
+  var hero = el('div', {class:'hero'});
+  hero.appendChild(el('h1', {text: t('lang_select_title')}));
+  hero.appendChild(el('p', {text: t('lang_select_sub')}));
+  screenLang.appendChild(hero);
+
+  var grid = el('div', {class:'lang-select-grid'});
+  LANGS.forEach(function(code){
+    var btn = el('div', {class:'lang-btn', tabindex:'0', role:'button'});
+    btn.appendChild(el('span', {class:'native', text: NATIVE_LABELS[code]}));
+    btn.appendChild(el('span', {class:'code', text: code.toUpperCase()}));
+    btn.addEventListener('click', function(){
+      state.lang = code;
+      state.step = 0;
+      state.screen = 'form';
+      showOnly('screen-form');
+      renderCurrent();
+    });
+    btn.addEventListener('keydown', function(ev){ if(ev.key==='Enter') btn.click(); });
+    grid.appendChild(btn);
+  });
+  screenLang.appendChild(grid);
+}
+
+function totalSteps(){ return STEPS.length; }
+
+function renderProgress(container){
+  var wrap = el('div', {class:'progress-wrap'});
+  var steps = el('div', {class:'progress-steps'});
+  for(var i=0;i<totalSteps();i++){
+    var cls = 'seg' + (i < state.step ? ' done' : (i === state.step ? ' current' : ''));
+    steps.appendChild(el('div', {class:cls}));
+  }
+  wrap.appendChild(steps);
+  var lbl = el('div', {class:'progress-label'});
+  lbl.appendChild(el('span', {text: t('step_of', {n: state.step+1, total: totalSteps()})}));
+  lbl.appendChild(el('span', {text: t(STEPS[state.step].sectionKey)}));
+  wrap.appendChild(lbl);
+  container.appendChild(wrap);
+}
+
+function validateStep(stepIdx){
+  var step = STEPS[stepIdx];
+  var ok = true;
+  step.fields.forEach(function(f){
+    var fieldEl = document.getElementById('field-'+f.id);
+    if(!fieldEl) return;
+    fieldEl.classList.remove('invalid');
+    if(f.required && fieldVisible(f, state.answers)){
+      var val = state.answers[f.id];
+      if(!val || (typeof val === 'string' && val.trim()==='')){
+        fieldEl.classList.add('invalid');
+        ok = false;
+      }
+    }
+  });
+  return ok;
+}
+
+function renderFormScreen(){
+  screenForm.innerHTML = '';
+  var step = STEPS[state.step];
+
+  renderProgress(screenForm);
+
+  var card = el('div', {class:'card'});
+  if(step.part){
+    card.appendChild(el('div', {class:'form-part-badge', text: t(step.part)}));
+  }
+  card.appendChild(el('h2', {text: t(step.sectionKey)}));
+
+  if(step.key === 'summary'){
+    buildSummaryStep(card);
+  } else {
+    step.fields.forEach(function(f){
+      if(!fieldVisible(f, state.answers)) return;
+      card.appendChild(renderField(f, state.answers, function(id, val){
+        state.answers[id] = val;
+        // re-render if this field controls visibility of others
+        renderFormScreen();
+      }));
+    });
+    if(step.fields.every(function(f){ return !fieldVisible(f, state.answers); })){
+      card.appendChild(el('p', {class:'field-hint', text: t('skip_hint')}));
+    }
+  }
+
+  screenForm.appendChild(card);
+
+  var nav = el('div', {class:'nav-row'});
+  if(state.step > 0){
+    var back = el('button', {type:'button', class:'btn btn-ghost', text: '← ' + t('btn_back')});
+    back.addEventListener('click', function(){ state.step--; renderFormScreen(); window.scrollTo(0,0); });
+    nav.appendChild(back);
+  } else {
+    nav.appendChild(el('div', {}));
+  }
+
+  if(step.key !== 'summary'){
+    var next = el('button', {type:'button', class:'btn btn-primary', text: t('btn_next') + ' →'});
+    next.addEventListener('click', function(){
+      if(!validateStep(state.step)){ renderFormScreen(); return; }
+      state.step++;
+      renderFormScreen();
+      window.scrollTo(0,0);
+    });
+    nav.appendChild(next);
+  }
+  screenForm.appendChild(nav);
+}
+
+/* ---------------------------------------------------------------------
+   Summary building (language-parametrized — used for on-screen summary,
+   the printable view, and the plain-text e-mail body)
+--------------------------------------------------------------------- */
+function fieldDisplayValue(field, answers, lang){
+  var val = answers[field.id];
+  if(['text','date','email','tel','number','textarea'].indexOf(field.type) !== -1){
+    return (val || '').toString().trim();
+  }
+  if(field.type === 'radio'){
+    if(!val) return '';
+    var opt = null;
+    for(var i=0;i<field.options.length;i++){ if(field.options[i].value===val){ opt=field.options[i]; break; } }
+    if(!opt) return '';
+    var txt = opt.literal || t(opt.labelKey, null, lang);
+    if(opt.otherText && answers[opt.otherText]) txt += ' (' + answers[opt.otherText] + ')';
+    return txt;
+  }
+  if(field.type === 'checkboxGroup'){
+    var arr = val || [];
+    var parts = arr.map(function(v){
+      var opt = null;
+      for(var i=0;i<field.options.length;i++){ if(field.options[i].value===v){ opt=field.options[i]; break; } }
+      if(!opt) return v;
+      var txt = t(opt.labelKey, null, lang);
+      if(opt.otherText && answers[opt.otherText]) txt += ' (' + answers[opt.otherText] + ')';
+      return txt;
+    });
+    return parts.join(', ');
+  }
+  if(field.type === 'langList'){
+    var lines = [];
+    COMMON_LANGS.forEach(function(code){
+      var c = (answers.commonLangs||{})[code];
+      if(c && (c.speak || c.read)){
+        var kinds = [];
+        if(c.speak) kinds.push(t('q24_speak', null, lang));
+        if(c.read) kinds.push(t('q24_readwrite', null, lang));
+        lines.push(t(COMMON_LANG_KEYS[code], null, lang) + ': ' + kinds.join(', '));
+      }
+    });
+    (answers.customLangs || []).forEach(function(entry){
+      if(entry.name && (entry.speak || entry.read)){
+        var kinds = [];
+        if(entry.speak) kinds.push(t('q24_speak', null, lang));
+        if(entry.read) kinds.push(t('q24_readwrite', null, lang));
+        lines.push(entry.name + ': ' + kinds.join(', '));
+      }
+    });
+    return lines.join(' · ');
+  }
+  return '';
+}
+
+function buildSections(answers, lang){
+  return STEPS.map(function(step){
+    var rows = [];
+    step.fields.forEach(function(f){
+      if(!fieldVisible(f, answers)) return;
+      var v = fieldDisplayValue(f, answers, lang);
+      rows.push({ label: t(f.labelKey, null, lang), value: v || t('not_specified', null, lang) });
+    });
+    return { key: step.key, part: step.part, title: t(step.sectionKey, null, lang), rows: rows };
+  }).filter(function(s){ return s.rows.length > 0; });
+}
+
+function buildSummaryStep(card){
+  var sections = buildSections(state.answers, state.lang);
+  sections.forEach(function(sec){
+    var block = el('div', {class:'summary-block'});
+    block.appendChild(el('h3', {text: sec.title}));
+    sec.rows.forEach(function(r){
+      var row = el('div', {class:'summary-row'});
+      row.appendChild(el('div', {class:'k', text: r.label}));
+      row.appendChild(el('div', {class:'v', text: r.value}));
+      block.appendChild(row);
+    });
+    card.appendChild(block);
+  });
+
+  // Bemerkungen (editable here)
+  var bem = STEPS[STEPS.length-1].fields[0];
+  card.appendChild(renderField(bem, state.answers, function(id, val){ state.answers[id] = val; }));
+
+  // Consent
+  var consentWrap = el('div', {class:'consent-box'});
+  var cid = 'consent-check';
+  var cInput = el('input', {type:'checkbox', id:cid});
+  cInput.checked = !!state.answers.consent;
+  cInput.addEventListener('change', function(){ state.answers.consent = cInput.checked; });
+  var cLabel = el('label', {for:cid, text: t('consent_label')});
+  consentWrap.appendChild(cInput);
+  consentWrap.appendChild(cLabel);
+  card.appendChild(consentWrap);
+
+  var submitBtn = el('button', {type:'button', class:'btn btn-primary btn-full', style:'margin-top:18px;', text: '✉ ' + t('btn_submit')});
+  submitBtn.addEventListener('click', function(){
+    if(!state.answers.consent){
+      alert(t('consent_label'));
+      return;
+    }
+    submitForm();
+  });
+  card.appendChild(submitBtn);
+}
+
+/* ---------------------------------------------------------------------
+   Encoding submitted data into a shareable/printable link
+--------------------------------------------------------------------- */
+function b64EncodeUnicode(str){
+  var utf8 = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function(_, p1){
+    return String.fromCharCode('0x' + p1);
+  });
+  return btoa(utf8).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64DecodeUnicode(str){
+  str = str.replace(/-/g,'+').replace(/_/g,'/');
+  while(str.length % 4){ str += '='; }
+  var bin = atob(str);
+  var pct = bin.split('').map(function(c){ return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2); }).join('');
+  return decodeURIComponent(pct);
+}
+
+function encodeSubmission(){
+  var payload = { l: state.lang, ts: new Date().toISOString(), a: state.answers };
+  return b64EncodeUnicode(JSON.stringify(payload));
+}
+
+function buildViewUrl(encoded){
+  var base = location.origin + location.pathname;
+  return base + '?d=' + encoded;
+}
+
+/* ---------------------------------------------------------------------
+   Submission (mailto) — full data always travels via the view link;
+   the e-mail body itself stays short so it works in every mail client.
+--------------------------------------------------------------------- */
+var RECIPIENTS = ['krause@languagecoach.de', 'jgorlow@languagecoach.de'];
+
+function coreLine(labelKey, value){
+  return t(labelKey) + ': ' + (value && value.trim() ? value : t('not_specified'));
+}
+
+function buildMailto(){
+  var a = state.answers;
+  var encoded = encodeSubmission();
+  var viewUrl = buildViewUrl(encoded);
+  var fullName = [a.vorname, a.familienname].filter(Boolean).join(' ') || t('not_specified');
+
+  var subject = (state.lang==='de' ? 'Neue Anmeldung' : t('app_title')) + ' – ' + fullName;
+
+  var lines = [];
+  lines.push(t('form_part_registration'));
+  lines.push('');
+  lines.push(coreLine('f_familienname', a.familienname));
+  lines.push(coreLine('f_vorname', a.vorname));
+  lines.push(coreLine('f_geburtsdatum', a.geburtsdatum));
+  lines.push(coreLine('f_telefon', a.telefon));
+  lines.push(coreLine('f_email', a.email));
+  lines.push('');
+  lines.push(t('submitted_in_lang', {lang: NATIVE_LABELS[state.lang]}));
+  lines.push(t('submitted_on') + ': ' + new Date().toLocaleString(state.lang));
+  lines.push('');
+  lines.push('— — —');
+  lines.push(t('staff_view_sub'));
+  lines.push(viewUrl);
+
+  var body = lines.join('\n');
+  var mailto = 'mailto:' + RECIPIENTS.join(',') +
+    '?subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(body);
+  return { mailto: mailto, viewUrl: viewUrl };
+}
+
+var lastSubmission = null;
+
+function submitForm(){
+  lastSubmission = buildMailto();
+  window.location.href = lastSubmission.mailto;
+  state.submitted = true;
+  state.screen = 'success';
+  showOnly('screen-success');
+  renderSuccessScreen();
+}
+
+function renderSuccessScreen(){
+  screenSuccess.innerHTML = '';
+  var wrap = el('div', {class:'success-wrap'});
+  wrap.appendChild(el('div', {class:'success-icon', text: '✓'}));
+  wrap.appendChild(el('h1', {text: t('success_title')}));
+  wrap.appendChild(el('p', {text: t('success_body'), style:'color:var(--ink-soft);max-width:44ch;margin:10px auto 22px;'}));
+
+  var retry = el('button', {type:'button', class:'btn btn-primary', text: '✉ ' + t('retry_mail_button')});
+  retry.addEventListener('click', function(){ window.location.href = lastSubmission.mailto; });
+  wrap.appendChild(retry);
+
+  var openView = el('a', {href: lastSubmission.viewUrl, target:'_blank', class:'btn btn-ghost', style:'margin-inline-start:10px; text-decoration:none;', text: '🖨 ' + t('btn_print')});
+  wrap.appendChild(openView);
+
+  screenSuccess.appendChild(wrap);
+}
+
+/* ---------------------------------------------------------------------
+   Staff / recipient view mode (?d=... in the URL)
+--------------------------------------------------------------------- */
+var viewPayload = null;
+
+function renderViewScreen(){
+  screenView.innerHTML = '';
+  var viewLang = state.viewLang || state.lang;
+
+  var topbar = el('div', {class:'staff-topbar no-print'});
+  var left = el('div', {});
+  left.appendChild(el('h2', {text: t('staff_view_title', null, viewLang), style:'margin-bottom:2px;'}));
+  left.appendChild(el('div', {class:'meta-line', text: t('staff_view_sub', null, viewLang)}));
+  topbar.appendChild(left);
+
+  var right = el('div', {style:'display:flex;align-items:center;gap:10px;flex-wrap:wrap;'});
+  var langLabel = el('label', {text: t('display_language_label', null, viewLang) + ': ', style:'font-size:13.5px;font-weight:600;'});
+  var sel = el('select', {});
+  LANGS.forEach(function(code){
+    var o = el('option', {value:code, text: NATIVE_LABELS[code]});
+    if(code === viewLang) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', function(){
+    state.viewLang = sel.value;
+    applyDir(state.viewLang);
+    renderViewScreen();
+  });
+  right.appendChild(langLabel); right.appendChild(sel);
+  var printBtn = el('button', {type:'button', class:'btn btn-gold', text:'🖨 ' + t('btn_print', null, viewLang)});
+  printBtn.addEventListener('click', function(){ window.print(); });
+  right.appendChild(printBtn);
+  topbar.appendChild(right);
+  screenView.appendChild(topbar);
+
+  // Printable document
+  var doc = el('div', {class:'card'});
+  var head = el('div', {style:'margin-bottom:14px;border-bottom:2px solid var(--paper-soft);padding-bottom:14px;'});
+  head.appendChild(el('h1', {text: t('org_name', null, viewLang), style:'font-size:20px;margin-bottom:2px;'}));
+  head.appendChild(el('div', {text: t('app_title', null, viewLang), style:'color:var(--ink-soft);font-size:14px;margin-bottom:8px;'}));
+  head.appendChild(el('div', {class:'meta-line', text: t('submitted_in_lang', {lang: NATIVE_LABELS[viewPayload.l]}, viewLang)}));
+  head.appendChild(el('div', {class:'meta-line', text: t('submitted_on', null, viewLang) + ': ' + new Date(viewPayload.ts).toLocaleString(viewLang)}));
+  doc.appendChild(head);
+
+  var sections = buildSections(viewPayload.a, viewLang);
+  var lastPart = null;
+  sections.forEach(function(sec){
+    if(sec.part && sec.part !== lastPart){
+      doc.appendChild(el('div', {class:'form-part-badge', text: t(sec.part, null, viewLang)}));
+      lastPart = sec.part;
+    }
+    var block = el('div', {class:'summary-block'});
+    block.appendChild(el('h3', {text: sec.title}));
+    sec.rows.forEach(function(r){
+      var row = el('div', {class:'summary-row'});
+      row.appendChild(el('div', {class:'k', text: r.label}));
+      row.appendChild(el('div', {class:'v', text: r.value}));
+      block.appendChild(row);
+    });
+    doc.appendChild(block);
+  });
+
+  var consentBlock = el('div', {class:'summary-block'});
+  consentBlock.appendChild(el('div', {class:'summary-row'}, [
+    el('div', {class:'k', text: t('consent_label', null, viewLang)}),
+    el('div', {class:'v', text: viewPayload.a.consent ? t('c_yes', null, viewLang) : t('c_no', null, viewLang)})
+  ]));
+  doc.appendChild(consentBlock);
+
+  var sigBlock = el('div', {style:'margin-top:28px;padding-top:18px;border-top:1.5px dashed var(--line);'});
+  var sigLine = el('div', {style:'display:flex;justify-content:space-between;gap:24px;'});
+  sigLine.appendChild(el('div', {style:'flex:1;border-top:1px solid var(--ink);padding-top:6px;font-size:12.5px;color:var(--ink-soft);', text: t('signature_line', null, viewLang)}));
+  sigBlock.appendChild(sigLine);
+  doc.appendChild(sigBlock);
+
+  var officeBox = el('div', {class:'no-print', style:'margin-top:18px;padding:12px 14px;background:var(--paper-soft);border-radius:var(--radius-sm);font-size:12.5px;color:var(--ink-soft);'});
+  officeBox.textContent = t('office_use_only', null, viewLang);
+  doc.appendChild(officeBox);
+
+  screenView.appendChild(doc);
+}
+
+/* ---------------------------------------------------------------------
+   Init / router
+--------------------------------------------------------------------- */
+function renderCurrent(){
+  refreshChrome();
+  buildLangSwitcher();
+  if(viewPayload){
+    renderViewScreen();
+  } else if(state.screen === 'success'){
+    renderSuccessScreen();
+  } else if(state.screen === 'form'){
+    renderFormScreen();
+  } else {
+    renderLangScreen();
+  }
+}
+
+function init(){
+  var params = new URLSearchParams(location.search);
+  var d = params.get('d');
+  if(d){
+    try{
+      viewPayload = JSON.parse(b64DecodeUnicode(d));
+      state.lang = LANGS.indexOf(viewPayload.l) !== -1 ? viewPayload.l : 'de';
+      var browserLang = (navigator.language||'de').slice(0,2);
+      state.viewLang = LANGS.indexOf(browserLang) !== -1 ? browserLang : viewPayload.l;
+      showOnly('screen-view');
+      refreshChrome();
+      buildLangSwitcher();
+      document.getElementById('langSwitcher').closest('.lang-chip').classList.add('hidden');
+      applyDir(state.viewLang);
+      renderViewScreen();
+      return;
+    }catch(e){
+      console.error('Konnte übermittelte Daten nicht lesen:', e);
+    }
+  }
+  showOnly('screen-lang');
+  refreshChrome();
+  buildLangSwitcher();
+  renderLangScreen();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+})();
+</script>
+</body>
+</html>
